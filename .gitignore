@@ -1,0 +1,13 @@
+# Personal profiles (never commit private student data)
+my-profile.yaml
+profile.local.yaml
+*.local.md
+*.local.yaml
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/
+*.pyc

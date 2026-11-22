@@ -1,0 +1,194 @@
+# ==============================================================================
+# Admit Reality — Universal Student Profile & Financial Aid Template
+# ==============================================================================
+# PRIVACY NOTICE:
+#   Copy this template to `my-profile.yaml` or `profile.local.yaml` before
+#   filling in real personal information. Both filenames are listed in
+#   `.gitignore` so personal details are never accidentally committed.
+#
+# CALIBRATION RULE:
+#   Keep ONLY completed, verifiable, or official pre-deadline scores/outputs
+#   under `verified:`. Put ALL unexecuted plans, drafts, upcoming exams, and
+#   "next semester I will..." goals under `planned_not_counted:`.
+#   By design, anything in `planned_not_counted:` adds +0% to Current Verified
+#   Odds unless you explicitly ask for a separate Hypothetical Scenario row.
+# ==============================================================================
+
+schema_version: "1.0"
+
+# ------------------------------------------------------------------------------
+# 1. Target Universities
+# ------------------------------------------------------------------------------
+# Specify each target school, intended major/college, and application round.
+# Allowed `round` values: ED | EA | REA | RD (add ED2 if applicable)
+target_universities:
+  - school: "Example University A"
+    college_or_division: "College of Arts & Sciences"
+    major: "Computer Science"
+    round: "ED"                      # ED | EA | REA | RD
+    notes: "Verify whether major is direct-admit or open-entry; check international aid policy."
+
+  - school: "Example Institute B"
+    college_or_division: "School of Engineering"
+    major: "Computer Science & Engineering"
+    round: "RD"                      # ED | EA | REA | RD
+    notes: "Direct-admit engineering/CS cap expected."
+
+# ------------------------------------------------------------------------------
+# 2. Citizenship & Curriculum
+# ------------------------------------------------------------------------------
+citizenship_and_curriculum:
+  # Determines domestic vs. international admissions pool and financial aid rules.
+  # Options: domestic | domestic_permanent_resident | international | dual_citizen_us
+  citizenship_status: "international"
+  country_or_region: "Country X (Non-U.S. Applicant)"
+  # Options: us_high_school | ib_diploma | ap_capstone | a_levels | national | vocational | mixed
+  curriculum: "national"
+  instruction_language: "Native language (non-English)"
+  expected_graduation_year: 2027
+  application_cycle: "Fall 2027 Entry"
+
+# ------------------------------------------------------------------------------
+# 3. Financial Aid & Budget Reality
+# ------------------------------------------------------------------------------
+# Critical for calibration: Need-aware schools often cut full-aid international
+# admission odds by 2x–5x compared to full-pay applicants. Never leave blank
+# without expecting `[MISSING / ESTIMATED]` flags and wider probability bands.
+financial_aid:
+  # Allowed values: full_aid | partial_aid | full_pay
+  need_tier: "full_aid"
+  # Maximum annual amount (USD) your family can realistically pay per year
+  # toward tuition + room & board (set to 95000+ if full_pay).
+  max_annual_budget_usd: 2500
+  # Estimated Expected Family Contribution (USD/year), or null if unknown.
+  efc_estimate: 2500
+  requires_aid_all_four_years: true
+  ed_binding_affordability_note: "Can only honor binding ED if net cost stays at or below max_annual_budget_usd."
+
+# ------------------------------------------------------------------------------
+# 4. High School Context & Readability
+# ------------------------------------------------------------------------------
+# Helps the Admissions Officer / Devil's Advocate pass assess how easily
+# U.S. readers can interpret grades, course rigor, and recommendation letters.
+school_context:
+  # Options: feeder_private | magnet_stem | public_comprehensive | international_private | national_specialized | vocational | homeschool
+  school_type: "public_comprehensive"
+  # Describe the hardest academic track offered at your school and whether you took it.
+  # Options: max_available | high_rigor | moderate_rigor | constrained_by_school_offerings
+  rigor_available: "max_available"
+  rigor_details: "Top STEM/Math track available; school does not offer AP/IB internally, so 2 AP exams were taken externally."
+  grading_scale: "0-100 unweighted national scale (90+ considered top tier)"
+  counselor_and_feeder_history: "Non-feeder public school; 0-1 U.S. applicants per year; counselor writes in English with limited U.S. formatting familiarity."
+
+# ------------------------------------------------------------------------------
+# 5. Verified & Completed Evidence ONLY
+# ------------------------------------------------------------------------------
+# Only record grades, scores, distinctions, and shipped work that ALREADY exist
+# and can be documented on an application submitted before the round deadline.
+# Leave missing items as `null` — the skill will tag them `[MISSING / ESTIMATED]`.
+verified:
+  gpa:
+    unweighted: "94.5 / 100"
+    weighted: null
+    # Optional U.S. 4.0 conversion only if officially issued by school; otherwise leave null.
+    official_4_0_equivalent: null
+    transcript_trend: "Consistent across Grades 9–11 (Grade 12 Q1 pending)"
+
+  class_rank:
+    # Exact rank (e.g., "3 / 185") or official decile/percentile if reported; null if unranked.
+    rank_or_percentile: "Top 3% (counselor-confirmed decile)"
+    graduating_class_size: 185
+
+  standardized_tests:
+    sat_total: 1520                  # Leave null if test-optional or not yet taken
+    sat_breakdown:
+      math: 790
+      ebrw: 730
+    act_composite: null
+    ap_ib_alevel_scores:
+      - exam: "AP Calculus BC"
+        score: "5"
+        status: "official_score"
+      - exam: "AP Computer Science A"
+        score: "5"
+        status: "official_score"
+
+  english_proficiency:
+    # Required for most non-native / non-English-curriculum international applicants.
+    test_type: "TOEFL iBT"           # TOEFL iBT | IELTS | Duolingo English Test | native_or_waived
+    score: 108
+    subscores: "R: 28, L: 28, S: 25, W: 27"
+
+  # Externally validated awards, competitions, or selective programs ALREADY won/completed.
+  # Do NOT list participation certificates or unannounced results here.
+  completed_distinctions:
+    - title: "National Informatics Olympiad — Honorable Mention (Top 25 nationally)"
+      scope: "national"              # international | national | regional | school
+      year: 2025
+      verification: "Official Ministry/Olympiad results archive"
+    - title: "Regional Science & Engineering Fair — 1st Place, Applied Computing"
+      scope: "regional"
+      year: 2025
+      verification: "Public winner list"
+
+  # Completed, publicly verifiable research outputs or shipped products with real adoption.
+  # Small unshipped hobby repos or unreviewed drafts belong in `planned_not_counted`, NOT here.
+  publications_or_products:
+    - title: "Open-Source Environmental Sensor Calibration CLI"
+      type: "open_source_product"    # peer_reviewed_paper | open_source_product | commercial_product | patent | none
+      status: "shipped_and_adopted"
+      verifiable_metrics: "360+ GitHub stars; actively deployed by 12 local monitoring stations; documented v1.4 release."
+    - title: "Peer-Reviewed Short Paper on Low-Cost Sensor Drift Correction"
+      type: "peer_reviewed_paper"
+      status: "published"            # published | accepted_in_press (NOT draft/submitted)
+      venue: "National Undergraduate & Youth Computing Symposium Proceedings (peer-reviewed)"
+
+  # Independent recommenders beyond standard school counselor/teachers who supervised real work.
+  external_recommenders:
+    - role: "University Environmental Engineering Lecturer"
+      relationship: "Supervised independent sensor validation testing over 5 months"
+      letter_status: "confirmed"
+
+  # Sustained leadership, work, or family responsibilities (contextualizes time constraints).
+  sustained_activities_or_work:
+    - role: "Part-time IT & Database Assistant at Local Community Clinic"
+      hours_per_week: 8
+      years: "Grades 11–12"
+      context: "Paid work supporting household expenses."
+
+# ------------------------------------------------------------------------------
+# 6. Planned / Unverified / In-Progress Items (+0% STRICT ANTI-INFLATION ZONE)
+# ------------------------------------------------------------------------------
+# Everything below MUST contribute +0% to Current Verified Odds.
+# It is tracked separately to audit deadline feasibility (pre-ED vs. post-RD)
+# and—ONLY if explicitly requested—to model a labeled Hypothetical Scenario.
+planned_not_counted:
+  anti_inflation_rule: "+0% to Current Verified Odds (mandatory)"
+  request_separate_hypothetical_scenario: false
+
+  upcoming_exams:
+    - item: "SAT retake target (aiming 1560+)"
+      scheduled_date: "2026-12-05"
+      deadline_check: "Too late for ED (Nov 1); feasible for RD (Jan 1) only if scores release on time."
+
+  pending_competitions_or_awards:
+    - item: "National Olympiad Round 2"
+      expected_result_date: "2027-03-15"
+      deadline_check: "Results arrive after RD review cutoff; cannot move this cycle's odds (+0%)."
+
+  in_progress_drafts_or_projects:
+    - item: "Unreviewed manuscript draft on time-series forecasting"
+      status: "draft_not_submitted"
+      anti_inflation_note: "Unreviewed drafts and preprints add +0%."
+
+  intentions_and_aspirations:
+    - "Plan to complete 2 online ML courses over winter break (+0% — generic certificates do not move odds)."
+    - "Hope to launch a web dashboard for local schools next semester (+0% — unexecuted plan)."
+
+# ------------------------------------------------------------------------------
+# 7. Optional Prior Estimate (For Delta Explanation)
+# ------------------------------------------------------------------------------
+prior_calibration:
+  has_prior_estimate: false
+  prior_date: null
+  prior_summary: null
