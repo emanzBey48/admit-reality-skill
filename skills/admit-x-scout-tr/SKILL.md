@@ -1,11 +1,13 @@
 ---
 name: admit-x-scout-tr
-description: admit-reality-tr orkestratörü tarafından alt ajan olarak veya kullanıcının doğrudan çağrısıyla çalıştırılan, X (Twitter) üzerindeki kamuya açık indekslenmiş gönderilerden hedef üniversite/ülke kabul profillerini, gerçek kabul görevlisi/danışman açıklamalarını ve güncel döngü eğilimlerini tarayan skill. Login/CAPTCHA duvarlarını aşmayı kesinlikle yasaklar ([FULL] vs [ERİŞİM-SINIRLI]), ücretli danışmanlık reklamlarını ve viral hayatta kalma yanlılığını ayıklar, kaynak bağlantılı [X-SİNYAL] raporu üretir. İlgisiz sohbetlerde kendiliğinden tetiklenmez.
+description: admit-reality-tr ana orkestratörü ya da admit-admissions-officer-tr kabul komitesi simülatörü tarafından alt ajan olarak (veya kullanıcının doğrudan çağrısıyla) çalıştırılan, X (Twitter) üzerindeki kamuya açık indekslenmiş gönderilerden hedef üniversite/ülke kabul profillerini, gerçek kabul görevlisi/danışman açıklamalarını ve güncel döngü eğilimlerini tarayan v3.0 skill'i. Login/CAPTCHA duvarlarını aşmayı kesinlikle yasaklar ([FULL] vs [ERİŞİM-SINIRLI]), ücretli danışmanlık reklamlarını ve viral hayatta kalma yanlılığını ayıklar, kaynak bağlantılı [X-SİNYAL] raporu üretir. İlgisiz sohbetlerde kendiliğinden tetiklenmez.
 ---
 
 # Admit X Scout TR — Erişim Güvenli, Reklam Filtreli X Tarama Skill'i (`[X-SİNYAL]`)
 
-> **TETİK KURALI:** Bu skill **yalnızca** `admit-reality-tr` tarafından alt ajan olarak görevlendirildiğinde veya kullanıcı açıkça X (Twitter) üzerinden kabul eğilimi/kabul görevlisi paylaşımı taraması istediğinde çalıştırılır. İlgisiz sohbetlerde veya oturum açılışında kendiliğinden tetiklenmez.
+> **TETİK KURALI:** Bu skill **yalnızca** `admit-reality-tr` (ana orkestratör) ya da `admit-admissions-officer-tr` (kabul komitesi simülatörü) tarafından alt ajan olarak görevlendirildiğinde veya kullanıcı açıkça X (Twitter) üzerinden kabul eğilimi/kabul görevlisi paylaşımı taraması istediğinde çalıştırılır. İlgisiz sohbetlerde veya oturum açılışında kendiliğinden tetiklenmez.
+>
+> **v3.0 TESLİM (HANDOFF):** Üretilen ülke-ayrımlı `[X-SİNYAL]` (`[FULL]` vs `[ERİŞİM-SINIRLI]`) çıktısı, aşağıdaki erişim güvenliği ve reklam/gürültü filtreleri harfiyen korunarak hem `admit-reality-tr` hem de `admit-admissions-officer-tr` tarafından doğrudan tüketilir.
 
 ## 1. Erişim & Güvenlik Kuralı (İhlal Edilemez Sınır)
 

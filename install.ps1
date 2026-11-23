@@ -1,13 +1,14 @@
 <#
 .SYNOPSIS
-    Installs the admit-reality v2.0 skill suite into a target AI agent workspace.
+    Installs the admit-reality v3.0 10-skill suite into a target AI agent workspace.
 
 .DESCRIPTION
-    Copies either the English skill pack (admit-reality, admit-reddit-scout,
-    admit-x-scout, admit-linkedin-scout) or Turkish skill pack
-    (admit-reality-tr, admit-reddit-scout-tr, admit-x-scout-tr,
-    admit-linkedin-scout-tr) into the appropriate directory for Antigravity,
-    Codex, Claude Code, or Cursor.
+    Copies either the English 10-skill pack (admit-reality, admit-cv-auditor,
+    admit-country-researcher, admit-admissions-officer, admit-opportunity-scout,
+    admit-prestige-evaluator, admit-roadmap-architect, admit-reddit-scout,
+    admit-x-scout, admit-linkedin-scout) or Turkish 10-skill pack (`-tr` suffix
+    for each) into the appropriate directory for Antigravity, Codex, Claude Code,
+    or Cursor.
 
 .PARAMETER Target
     Target agent platform: antigravity, codex, claude, or cursor. Defaults to antigravity.
@@ -16,7 +17,8 @@
     Skill language: en or tr. Defaults to en.
 
 .PARAMETER Skill
-    Which skill(s) to install: all, core, reddit, x, or linkedin. Defaults to all.
+    Which skill(s) to install: all, core, cv, country, admissions, opportunity,
+    prestige, roadmap, reddit, x, or linkedin. Defaults to all.
 
 .PARAMETER ProjectPath
     Target workspace/project directory. Created if it does not already exist.
@@ -42,7 +44,7 @@ param(
     [ValidateSet("en", "tr")]
     [string]$Lang = "en",
 
-    [ValidateSet("all", "core", "reddit", "x", "linkedin")]
+    [ValidateSet("all", "core", "cv", "country", "admissions", "opportunity", "prestige", "roadmap", "reddit", "x", "linkedin")]
     [string]$Skill = "all",
 
     [Parameter(Mandatory = $true, HelpMessage = "Path to the target project workspace directory.")]
@@ -143,15 +145,21 @@ if (Test-Path -LiteralPath $ProjectPath -PathType Leaf) {
 }
 
 $SkillSuffix = if ($LangNorm -eq "tr") { "-tr" } else { "" }
-$SkillCatalog = @{
-    "core"     = "admit-reality$SkillSuffix"
-    "reddit"   = "admit-reddit-scout$SkillSuffix"
-    "x"        = "admit-x-scout$SkillSuffix"
-    "linkedin" = "admit-linkedin-scout$SkillSuffix"
+$SkillCatalog = [ordered]@{
+    "core"        = "admit-reality$SkillSuffix"
+    "cv"          = "admit-cv-auditor$SkillSuffix"
+    "country"     = "admit-country-researcher$SkillSuffix"
+    "admissions"  = "admit-admissions-officer$SkillSuffix"
+    "opportunity" = "admit-opportunity-scout$SkillSuffix"
+    "prestige"    = "admit-prestige-evaluator$SkillSuffix"
+    "roadmap"     = "admit-roadmap-architect$SkillSuffix"
+    "reddit"      = "admit-reddit-scout$SkillSuffix"
+    "x"           = "admit-x-scout$SkillSuffix"
+    "linkedin"    = "admit-linkedin-scout$SkillSuffix"
 }
 
 $SelectedKeys = if ($SkillNorm -eq "all") {
-    @("core", "reddit", "x", "linkedin")
+    @("core", "cv", "country", "admissions", "opportunity", "prestige", "roadmap", "reddit", "x", "linkedin")
 }
 else {
     @($SkillNorm)
@@ -289,7 +297,7 @@ foreach ($Item in $InstallPlan) {
 $CoreSkillName = $SkillCatalog["core"]
 
 Write-Host ""
-Write-Host "Installed admit-reality v2.0 skill(s) successfully." -ForegroundColor Green
+Write-Host "Installed admit-reality v3.0 skill(s) successfully." -ForegroundColor Green
 Write-Host "  Target : $TargetNorm"
 Write-Host "  Lang   : $LangNorm"
 Write-Host "  Selection : $SkillNorm ($($InstalledResults.Count) skill(s))"

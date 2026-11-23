@@ -1,11 +1,13 @@
 ---
 name: admit-linkedin-scout-tr
-description: admit-reality-tr için (ayrı alt ajan olarak veya açık kullanıcı çağrısıyla çalışan) kabul öncesi öğrenci CV arkeolojisi skill'i. Hedef veya benzer seviyedeki üniversite ve bölümlerdeki mevcut öğrenci/mezunların kamuya açık indekslenmiş LinkedIn profillerini (site:linkedin.com/in) tarar; katı üniversite admission_year kesimi (Kabul Sonrası Kirlenme Yasağı / POST-ADMIT CONTAMINATION BAN) uygulayarak yalnızca lise/kabul öncesi doğrulanmış sertifika, proje, ödül, deneyim ve lise bağlamını çıkarır; authwall aşmaz ve tarihsiz/gizli öğe uydurmaz. Oturum başında veya kendiliğinden ASLA çalıştırma.
+description: admit-reality-tr ana orkestratörü ve admit-admissions-officer-tr kabul komitesi simülatörü için (v3.0 hattında ayrı alt ajan olarak veya açık kullanıcı çağrısıyla çalışan) kabul öncesi öğrenci CV arkeolojisi skill'i. Hedef veya benzer seviyedeki üniversite ve bölümlerdeki mevcut öğrenci/mezunların kamuya açık indekslenmiş LinkedIn profillerini (site:linkedin.com/in) tarar; katı üniversite admission_year kesimi (Kabul Sonrası Kirlenme Yasağı / POST-ADMIT CONTAMINATION BAN) uygulayarak yalnızca lise/kabul öncesi doğrulanmış sertifika, proje, ödül, deneyim ve lise bağlamını çıkarır; authwall aşmaz ve tarihsiz/gizli öğe uydurmaz. Oturum başında veya kendiliğinden ASLA çalıştırma.
 ---
 
 # Admit LinkedIn Scout TR — Kabul Öncesi CV Arkeolojisi Skill'i
 
-> **KRİTİK TETİK KURALI:** Bu skill **yalnızca** `admit-reality-tr` tarafından özel alt ajan olarak görevlendirildiğinde VEYA kullanıcı açıkça kabul öncesi LinkedIn taraması istediğinde çalıştırılır (örn. *"admit-linkedin-scout-tr ile X Üniversitesi CS profillerini tara"*). Oturum açılışında veya ilgisiz sohbetlerde asla kendiliğinden tetiklenmez.
+> **KRİTİK TETİK KURALI:** Bu skill **yalnızca** `admit-reality-tr` (ana orkestratör) ya da `admit-admissions-officer-tr` (kabul komitesi simülatörü) tarafından özel alt ajan olarak görevlendirildiğinde VEYA kullanıcı açıkça kabul öncesi LinkedIn taraması istediğinde çalıştırılır (örn. *"admit-linkedin-scout-tr ile X Üniversitesi CS profillerini tara"*). Oturum açılışında veya ilgisiz sohbetlerde asla kendiliğinden tetiklenmez.
+>
+> **v3.0 TESLİM (HANDOFF):** Üretilen ülke-ayrımlı `[LINKEDIN-ÖN-KABUL-SİNYAL]` çıktısı, `POST-ADMIT CONTAMINATION BAN` ve aşağıdaki tüm zaman kesimi kuralları harfiyen korunarak hem `admit-reality-tr` hem de `admit-admissions-officer-tr` tarafından doğrudan tüketilir.
 
 ## 1. Amaç ve İhlal Edilemez Kalibrasyon İlkeleri
 
@@ -47,7 +49,7 @@ Her profilde herhangi bir CV öğesini incelemeden önce ilk adım `Education` b
    - Üniversiteye fiilî giriş ayını (Kuzey Yarımküre güz dönemi ve Avrupa başlangıcı için tipik olarak `admission_year` Ağustos/Eylül/Ekim (`Oct`) ayı; farklı yarımküre veya bahar girişi belirtilmişse ona göre uyarla) **kesin kesim sınırı** kabul et.
 2. **Kesin Zaman Filtresi Kuralları:**
    - **AL (`<= admission_year` karar öncesi):** Üniversiteye kabul/giriş öncesi dönemlerde (lise dönemi veya lise mezuniyeti ile `admission_year` arasındaki belgeli ara yıl / gap year) tamamlanmış veya başlamış kayıtlar alınır.
-   - **BÖLÜM 3'E TAŞI — KARAR SONRASI / KAYIT ÖNCESİ PENCERESİ:** `admission_year` yılının ilkbahar/yaz aylarında (**`Nis–Ağu`**, ED kabul edilenlerde karar sonrası **`Oca–Ağu`**) edinilen öğeler, dersler başlamadan önce olsa bile kabul kararı sonrasıdır; kabul nedenselliğine dahil edilmez (`+0%`). Bunları **`[KARAR-SONRASI / KAYIT-ÖNCESİ]`** etiketiyle işaretle, **Bölüm 2 `İncelenen Profil Tablosu` Kabul Öncesi hücresine KOYMA** ve **Bölüm 3'e** taşı.
+   - **BÖLÜM 3'E TAŞI — KARAR SONRASI / KAYIT ÖNCESİ PENCERESİ:** `admission_year` yılında kabul kararı ile kayıt başlangıcı arasında edinilen öğeler (**`Nis–Ağu`**; Avrupa Ekim başlangıcı (`Oct intake`) için **`Eyl` sonuna kadar** (`Apr–Aug; or up to Sep for Oct intakes`), ED kabul edilenlerde karar sonrası **`Oca–Ağu` / `Oca–Eyl`**), dersler başlamadan önce olsa bile kabul kararı sonrasıdır; kabul nedenselliğine dahil edilmez (`+0%`). Bunları **`[KARAR-SONRASI / KAYIT-ÖNCESİ]`** etiketiyle işaretle, **Bölüm 2 `İncelenen Profil Tablosu` Kabul Öncesi hücresine KOYMA** ve **Bölüm 3'e** taşı.
    - **KESİNLİKLE DIŞLA (`POST-ADMIT CONTAMINATION BAN`):** Üniversiteye başladıktan sonra (`>= admission_year` güz başlangıcı ve sonrası) yapılan araştırma asistanlıkları (RA), big-tech/sektör stajları, üniversite kulüp başkanlıkları, üniversite hackathon ödülleri, dekan listeleri ve üniversite dönemindeki kurs/sertifikalar **KESİNLİKLE DIŞLANIR**; kabul öncesi profilin parçasıymış gibi asla raporlanmaz. Her profilde ayıklanan bu öğelerin sayısını **Dışlanan Post-Admit Öğe Sayısı** sütununa işle.
    - **TARİHSİZ VEYA BELİRSİZ TARİH KURALI (`[TARİH-DOĞRULANMADI — ÇEKİRDEK SİNYAL DIŞI]`):**
      - Bir sertifika, proje veya ödülün tarihi görünmüyorsa ve lise dönemine ait olduğu profildeki somut başka bir kanıtla (örn. doğrudan Lise `Education` bloğunun altında listelenmesi veya açıklamasında lise sınıfı/yılı belirtilmesi) doğrulanamıyorsa çekirdek sinyale **alınmaz** ve **`[TARİH-DOĞRULANMADI — ÇEKİRDEK SİNYAL DIŞI]`** diye işaretlenir.
@@ -84,17 +86,17 @@ Birden fazla ülke/plan iletildiğinde çıktıyı **Ülke / Plan alt başlıkla
 1. **Erişim Durumu & Arama Sorguları:**
    - Kullanılan tam `site:linkedin.com/in` sorgu kalıpları, incelenen toplam profil sayısı, kaç profilde/bölümde **`[ERİŞİM-SINIRLI]`** durumuyla karşılaşıldığı (ve başlangıç yılı eksik olduğu için düşürülen profiller) ve uygulanan bölge/dönem filtreleri.
 2. **İncelenen Profil Tablosu:**
-   - Sütunlar: `Anonim Etiket / Baş Harf` *(örn. `P1 (A.K.)`)* | `Kaynak URL` | `admission_year` | `Lise Türü / Müfredat` | `Kabul Öncesi Ödüller, Sertifikalar ve Projeler (Tarihli)` | `Dışlanan Post-Admit Öğe Sayısı`
+   - Sütunlar: `Anonim Etiket / Baş Harf` *(örn. `P1 (A.K.)`)* | `Kaynak URL` | `admission_year` | `Lise Türü / Müfredat` | `Kabul Öncesi Ödüller, Sertifikalar ve Projeler (Tarihli)` | `Dışlanan Post-Admit Öğe Sayısı (Excluded Post-Admit Items Count)`
    - Gizli/kesilmiş alanları **`[ERİŞİM-SINIRLI]`** olarak işaretle. `Kabul Öncesi` hücresini yalnız doğrulanmış karar-öncesi öğelere ayır—**`[KARAR-SONRASI / KAYIT-ÖNCESİ]` öğelerini bu hücreye KOYMA** (Bölüm 3'e taşı).
 3. **Dışlanan / Karar-Sonrası ve Tarihi Doğrulanamayan Öğeler Özeti:**
-   - Sayısal **`Dışlanan Tarihsiz Öğe Sayısı` (`Excluded Undated Items Count`)** ve **`Dışlanan Karar-Sonrası Öğe Sayısı`** adetlerini zorunlu olarak yaz.
-   - Çekirdek sinyalden çıkarılan tarihsiz, ayı belirsiz aynı-yıl (`"Issued YYYY"`) ve `admission_year` yılıyla aysız başlayan öğeleri **`[TARİH-DOĞRULANMADI — ÇEKİRDEK SİNYAL DIŞI]`** etiketiyle listele; **`[KARAR-SONRASI / KAYIT-ÖNCESİ]`** (`Nis–Ağu`, ED için `Oca–Ağu`, `+0%` nedensel ağırlık) öğelerini burada açıkla; kirlenmeyi önlemek için dışlanan üniversite sonrası öğe türlerini (lisans stajı, üniversite RA, kulüp başkanlığı vb.) kısaca özetle.
+   - Sayısal **`Dışlanan Tarihsiz Öğe Sayısı` (`Excluded Undated Items Count`)** ve **`Dışlanan Karar-Sonrası Öğe Sayısı` (`Excluded Post-Decision Items Count`)** adetlerini zorunlu olarak yaz.
+   - Çekirdek sinyalden çıkarılan tarihsiz, ayı belirsiz aynı-yıl (`"Issued YYYY"`) ve `admission_year` yılıyla aysız başlayan öğeleri **`[TARİH-DOĞRULANMADI — ÇEKİRDEK SİNYAL DIŞI]`** etiketiyle listele; **`[KARAR-SONRASI / KAYIT-ÖNCESİ]`** (`Nis–Ağu`; Avrupa Ekim başlangıcı için `Eyl` sonuna kadar, ED için `Oca–Ağu`/`Oca–Eyl`, `+0%` nedensel ağırlık) öğelerini burada açıkla; kirlenmeyi önlemek için dışlanan üniversite sonrası öğe türlerini (lisans stajı, üniversite RA, kulüp başkanlığı vb.) kısaca özetle.
 4. **Sentez: Kabul Öncesi Ortak Sertifika, Proje ve Ödül Örüntüleri *(Dolaylı Yapısal İpuçlarıyla)*:**
    - **Doğrudan Örüntüler:** Doğrulanmış kabul öncesi zaman çizelgelerinde öne çıkan seçici sertifikalar, proje tipleri ve ödül düzeyleri.
    - **Dolaylı Yapısal İpuçları:** Zaman çizelgesi ve okul bağlamı çapraz okunduğunda ortaya çıkan dolaylı yapısal ipuçları—örneğin:
      - *Feeder vs. Feeder Dışı Telafi Örüntüsü:* Klasik feeder olmayan liselerden kabul alanların okul notu belirsizliğini dışsal sertifika, olimpiyat veya bağımsız ürün çıktısıyla nasıl dengelediği.
      - *MOOC Gürültüsü vs. Seçici Kanıt Ayrımı:* Sıradan MOOC'ların ağırlıklı olarak *üniversite sonrasında* mı eklendiği yoksa lisede tek başına ayırt edicilik taşımadığı mı; asıl farkı hangi dış onaylı başarıların ürettiği.
-     - *Başvuru Öncesi vs. Kayıt Öncesi Yaz Ayrımı:* Başvuru son tarihlerinden (`Kasım–Ocak`) önce biten çıktılarla kabul kararı sonrası dönemdeki (`Nis–Ağu`, ED için karar sonrası `Oca–Ağu`, nedensel ağırlık `+0%`) hazırlıkların ayrıştırılması.
+     - *Başvuru Öncesi vs. Kayıt Öncesi Yaz Ayrımı:* Başvuru son tarihlerinden (`Kasım–Ocak`) önce biten çıktılarla kabul kararı sonrası dönemdeki (`Nis–Ağu` veya Ekim başlangıcı için `Eyl` sonuna kadar, ED için karar sonrası `Oca–Ağu`/`Oca–Eyl`, nedensel ağırlık `+0%`) hazırlıkların ayrıştırılması.
      - *Örtük Akademik / Burs Sinyalleri:* GPA veya SAT yazılmasa bile lise onur derecelerinin ya da liyakat temelli ön-kabul burslarının işaret ettiği akademik seviye.
 5. **Yanlılık ve Güven Sınırı (`[LINKEDIN-ÖN-KABUL-SİNYAL]`):**
    - Sentezi açıkça **`[LINKEDIN-ÖN-KABUL-SİNYAL]`** etiketiyle işaretle.

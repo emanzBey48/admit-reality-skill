@@ -1,11 +1,13 @@
 ---
 name: admit-reddit-scout
-description: Subagent and standalone skill for researching real admitted, waitlisted, and high-stat rejected applicant profiles on Reddit (r/collegeresults, r/ApplyingToCollege, r/IntltoUSA, r/chanceme, and target-country communities). Invoked by the admit-reality orchestrator or directly by explicit user request. Applies a mandatory 4-step reliability filter and outputs source-linked [REDDIT-SIGNAL] findings—never absolute truth. Never auto-trigger in unrelated conversations.
+description: Subagent and standalone skill for researching real admitted, waitlisted, and high-stat rejected applicant profiles on Reddit (r/collegeresults, r/ApplyingToCollege, r/IntltoUSA, r/chanceme, and target-country communities). Invoked by the admit-reality orchestrator or the admit-admissions-officer committee simulator (v3.0 pipeline), or directly by explicit user request. Applies a mandatory 4-step reliability filter and outputs source-linked [REDDIT-SIGNAL] findings—never absolute truth. Never auto-trigger in unrelated conversations.
 ---
 
 # Admit Reddit Scout — Bias-Filtered Applicant Pattern Research (`[REDDIT-SIGNAL]`)
 
-> **INVOCATION RULE:** Run this skill **only** when delegated by `admit-reality` (as a profile-calibrator subagent) or when the user explicitly requests a Reddit admissions profile scan. Never auto-trigger during routine conversations.
+> **INVOCATION RULE:** Run this skill **only** when delegated as a profile-calibrator subagent by `admit-reality` (lead orchestrator) or `admit-admissions-officer` (admissions committee simulator), or when the user explicitly requests a Reddit admissions profile scan. Never auto-trigger during routine conversations.
+>
+> **v3.0 HANDOFF:** Returns structured, country-partitioned `[REDDIT-SIGNAL]` output for consumption by both `admit-reality` and `admit-admissions-officer` without relaxing any reliability or exclusion gate below.
 
 ## 1. Epistemic Calibration Principles
 

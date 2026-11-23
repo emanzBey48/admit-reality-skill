@@ -9,14 +9,14 @@ FORCE=0
 
 usage() {
   cat <<'EOF'
-Usage: install.sh --project <path> [--target <antigravity|codex|claude|cursor>] [--lang <en|tr>] [--skill <all|core|reddit|x|linkedin>] [--force]
+Usage: install.sh --project <path> [--target <antigravity|codex|claude|cursor>] [--lang <en|tr>] [--skill <all|core|cv|country|admissions|opportunity|prestige|roadmap|reddit|x|linkedin>] [--force]
 
-Install the admit-reality v2.0 skill suite into a target AI agent workspace.
+Install the admit-reality v3.0 10-skill suite into a target AI agent workspace.
 
 Options:
   --target <name>   Target agent: antigravity | codex | claude | cursor (default: antigravity)
   --lang <code>     Skill language: en | tr (default: en)
-  --skill <name>    Skill subset: all | core | reddit | x | linkedin (default: all)
+  --skill <name>    Skill subset: all | core | cv | country | admissions | opportunity | prestige | roadmap | reddit | x | linkedin (default: all)
   --project <path>  Target workspace directory (required; created if missing)
   --force, -f       Overwrite existing installation(s) at the target destination
   -h, --help        Show this help message and exit
@@ -52,11 +52,17 @@ resolve_skill_name() {
     suffix="-tr"
   fi
   case "$key" in
-    core)     printf 'admit-reality%s' "$suffix" ;;
-    reddit)   printf 'admit-reddit-scout%s' "$suffix" ;;
-    x)        printf 'admit-x-scout%s' "$suffix" ;;
-    linkedin) printf 'admit-linkedin-scout%s' "$suffix" ;;
-    *)        die "Unknown skill selector: $key" ;;
+    core)        printf 'admit-reality%s' "$suffix" ;;
+    cv)          printf 'admit-cv-auditor%s' "$suffix" ;;
+    country)     printf 'admit-country-researcher%s' "$suffix" ;;
+    admissions)  printf 'admit-admissions-officer%s' "$suffix" ;;
+    opportunity) printf 'admit-opportunity-scout%s' "$suffix" ;;
+    prestige)    printf 'admit-prestige-evaluator%s' "$suffix" ;;
+    roadmap)     printf 'admit-roadmap-architect%s' "$suffix" ;;
+    reddit)      printf 'admit-reddit-scout%s' "$suffix" ;;
+    x)           printf 'admit-x-scout%s' "$suffix" ;;
+    linkedin)    printf 'admit-linkedin-scout%s' "$suffix" ;;
+    *)           die "Unknown skill selector: $key" ;;
   esac
 }
 
@@ -236,13 +242,13 @@ esac
 
 case "$SKILL_OPT" in
   all)
-    SKILL_KEYS="core reddit x linkedin"
+    SKILL_KEYS="core cv country admissions opportunity prestige roadmap reddit x linkedin"
     ;;
-  core|reddit|x|linkedin)
+  core|cv|country|admissions|opportunity|prestige|roadmap|reddit|x|linkedin)
     SKILL_KEYS="$SKILL_OPT"
     ;;
   *)
-    die "Invalid --skill '$SKILL_OPT'. Expected one of: all, core, reddit, x, linkedin."
+    die "Invalid --skill '$SKILL_OPT'. Expected one of: all, core, cv, country, admissions, opportunity, prestige, roadmap, reddit, x, linkedin."
     ;;
 esac
 
@@ -368,7 +374,7 @@ done
 CORE_SKILL_NAME="$(resolve_skill_name "core")"
 
 printf '\n'
-printf 'Installed admit-reality v2.0 skill(s) successfully.\n'
+printf 'Installed admit-reality v3.0 skill(s) successfully.\n'
 printf '  Target    : %s\n' "$TARGET"
 printf '  Lang      : %s\n' "$LANG_OPT"
 printf '  Selection : %s (%d skill(s))\n' "$SKILL_OPT" "$INSTALLED_COUNT"

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Admit Reality — Universal Student Profile & Multi-Plan Template (v2.0)
+# Admit Reality — Universal Student Profile & Multi-Plan Template (v3.0)
 # ==============================================================================
 # PRIVACY NOTICE:
 #   Copy this template to `my-profile.yaml` or `profile.local.yaml` before
@@ -14,9 +14,12 @@
 #   Current Verified Odds (no exceptions). Setting `request_year_end_scenario: true`
 #   only opens a separate Year-End Scenario column for submission-feasible items
 #   (and only when the user explicitly requests admission odds).
+#   Discovered opportunities may enter the roadmap ONLY after passing eligibility
+#   and prestige screening AND receiving explicit student approval under
+#   `approved_opportunities:`.
 # ==============================================================================
 
-schema_version: "2.0"
+schema_version: "3.0"
 
 # ------------------------------------------------------------------------------
 # 1. Student Status & Timeline Context
@@ -26,6 +29,9 @@ schema_version: "2.0"
 # independently derives each inspected profile's `admission_year` cutoff from
 # that profile's own target university `Education` entry.
 student_status:
+  age: 16                                      # Used strictly for program/competition age-eligibility filtering
+  date_of_birth_year: 2010                     # Birth year used to verify cycle-specific age cutoffs
+  date_of_birth_month: null                    # Optional (1-12); needed for age-by-date rules
   current_grade: 11                            # e.g., 10 | 11 | 12 | gap_year
   expected_graduation_year: 2028               # Determines applicant's own application cycle only
   curriculum_and_school_type: "National STEM curriculum — public comprehensive high school"
@@ -235,3 +241,33 @@ prior_calibration:
   has_prior_estimate: false
   prior_date: null
   prior_summary: null
+
+# ------------------------------------------------------------------------------
+# 8. Opportunity Discovery Preferences (`admit-opportunity-scout` Inputs)
+# ------------------------------------------------------------------------------
+# Guides selective program, competition, and research-opportunity discovery
+# while enforcing hard age, citizenship, grade, budget, and time constraints.
+opportunity_preferences:
+  preferred_formats:
+    - "selective_summer_research"              # e.g., selective_summer_research | olympiad | engineering_competition | open_source_fellowship | peer_reviewed_symposium
+    - "olympiad"
+    - "open_source_fellowship"
+  max_program_cost_usd: 0                      # Maximum out-of-pocket USD cost tolerated (0 = free / fully funded only)
+  requires_program_scholarship: true           # true if travel/tuition/stipend aid is required for participation
+  weekly_extra_hours_available: 15             # NET extra capacity hrs/week AFTER school, sleep/commute, and fixed verified.sustained_activities_or_work (for Plan A + Plan B + Plan C + Approved Opportunities)
+
+# ------------------------------------------------------------------------------
+# 9. Student-Approved Opportunities (Student Approval Gate)
+# ------------------------------------------------------------------------------
+# Student Approval Gate: `admit-roadmap-architect` may ONLY schedule
+# opportunities explicitly approved by the student here (`approved_by_student: true`).
+# Recommended programs from `admit-opportunity-scout` / `admit-prestige-evaluator`
+# MUST NOT be injected into the roadmap unless listed and approved below.
+# Example:
+# approved_opportunities:
+#   - id: "opp-national-informatics-round2"
+#     name: "National Informatics Olympiad — Round 2 & Training Camp"
+#     official_url: "https://olympiad.example.org/informatics"
+#     verified_deadline: "2027-02-15"          # Or "[CALENDAR-UNVERIFIED / PENDING OFFICIAL RELEASE]" if unannounced
+#     approved_by_student: true
+approved_opportunities: []

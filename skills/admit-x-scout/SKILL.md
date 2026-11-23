@@ -1,11 +1,13 @@
 ---
 name: admit-x-scout
-description: Subagent and standalone skill for scanning publicly indexed X (Twitter) posts for target university/country admission profiles, verified admissions officer or counselor public commentary, and current-cycle admissions trends. Enforces strict non-bypass access rules ([FULL] vs [ACCESS-LIMITED]), filters out paid consulting marketing and viral survivorship bias, and outputs source-linked [X-SIGNAL] findings—never absolute truth. Never auto-trigger in unrelated conversations.
+description: Subagent and standalone skill invoked by admit-reality or admit-admissions-officer (v3.0 pipeline), or directly by explicit user request, for scanning publicly indexed X (Twitter) posts for target university/country admission profiles, verified admissions officer or counselor public commentary, and current-cycle admissions trends. Enforces strict non-bypass access rules ([FULL] vs [ACCESS-LIMITED]), filters out paid consulting marketing and viral survivorship bias, and outputs source-linked [X-SIGNAL] findings—never absolute truth. Never auto-trigger in unrelated conversations.
 ---
 
 # Admit X Scout — Access-Safe, Marketing-Filtered Public Signal Scanner (`[X-SIGNAL]`)
 
-> **INVOCATION RULE:** Run this skill **only** when delegated by `admit-reality` (as a subagent) or when the user explicitly asks to scan X (Twitter) admissions discussions or current-cycle commentary. Never auto-trigger in unrelated conversations.
+> **INVOCATION RULE:** Run this skill **only** when delegated as a subagent by `admit-reality` (lead orchestrator) or `admit-admissions-officer` (admissions committee simulator), or when the user explicitly asks to scan X (Twitter) admissions discussions or current-cycle commentary. Never auto-trigger in unrelated conversations.
+>
+> **v3.0 HANDOFF:** Returns structured, country-partitioned `[X-SIGNAL]` findings (`[FULL]` vs `[ACCESS-LIMITED]`) for consumption by both `admit-reality` and `admit-admissions-officer` with all marketing, noise, and non-bypass guardrails preserved verbatim.
 
 ## 1. Access & Safety Rule (Mandatory Non-Bypass Boundary)
 

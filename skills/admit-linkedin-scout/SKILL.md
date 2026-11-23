@@ -1,11 +1,13 @@
 ---
 name: admit-linkedin-scout
-description: Pre-admission student CV archaeology skill for admit-reality (usable as a dedicated subagent or on explicit user request). Searches publicly indexed LinkedIn profiles (site:linkedin.com/in) of current students or alumni at target or peer universities/majors, enforces a strict university admission_year cutoff (POST-ADMIT CONTAMINATION BAN), isolates verified pre-admission certifications, projects, awards, pre-college experience, and high school context, and never bypasses authwalls or fabricates hidden/undated items. Never auto-trigger at session start or in unrelated chats.
+description: Pre-admission student CV archaeology skill for admit-reality and admit-admissions-officer (usable as a dedicated subagent in the v3.0 pipeline or on explicit user request). Searches publicly indexed LinkedIn profiles (site:linkedin.com/in) of current students or alumni at target or peer universities/majors, enforces a strict university admission_year cutoff (POST-ADMIT CONTAMINATION BAN), isolates verified pre-admission certifications, projects, awards, pre-college experience, and high school context, and never bypasses authwalls or fabricates hidden/undated items. Never auto-trigger at session start or in unrelated chats.
 ---
 
 # Admit LinkedIn Scout — Pre-Admission CV Archaeology Skill
 
-> **TRIGGER RULE:** Run this skill **only** when invoked by `admit-reality` as a dedicated subagent OR when the user explicitly requests a LinkedIn pre-admission benchmark scan (e.g., *"run admit-linkedin-scout for University X CS"*). Never auto-trigger at session startup or in unrelated conversations.
+> **TRIGGER RULE:** Run this skill **only** when invoked by `admit-reality` (lead orchestrator) or `admit-admissions-officer` (admissions committee simulator) as a dedicated subagent OR when the user explicitly requests a LinkedIn pre-admission benchmark scan (e.g., *"run admit-linkedin-scout for University X CS"*). Never auto-trigger at session startup or in unrelated conversations.
+>
+> **v3.0 HANDOFF:** Returns strictly pre-matriculation, country-partitioned `[LINKEDIN-PRE-ADMIT-SIGNAL]` benchmarks for consumption by both `admit-reality` and `admit-admissions-officer` with the `POST-ADMIT CONTAMINATION BAN` and all temporal cutoffs enforced verbatim.
 
 ## 1. Mission & Non-Negotiable Calibration Principles
 
@@ -47,7 +49,7 @@ Before reading any CV item as admissions evidence, lock the timeline cutoff from
    - Treat the **start month of university matriculation** (typically August/September/October of `admission_year` for Northern Hemisphere Fall / European October entry; adjust explicitly for Southern Hemisphere or documented spring intake) as the **hard ceiling**.
 2. **Strict Filtering Rules:**
    - **INCLUDE (`<= admission_year` pre-decision):** Items completed or clearly started **before** university admission decisions/matriculation (high school years or a documented pre-enrollment gap year between high school graduation and `admission_year`).
-   - **MOVE TO SECTION 3 — POST-DECISION / PRE-MATRICULATION WINDOW:** Items dated between admission decisions and Fall matriculation (**`Apr–Aug`** of `admission_year`, or post-decision **`Jan–Aug`** for ED admits) occurred *after* admissions selection even though prior to classes. Tag them **`[POST-DECISION / PRE-MATRICULATION]`**, assign **`+0%`** causal admission weight, **keep them OUT of Section 2's Pre-Admission table cell**, and report them in **Section 3**.
+   - **MOVE TO SECTION 3 — POST-DECISION / PRE-MATRICULATION WINDOW:** Items dated between admission decisions and matriculation (**`Apr–Aug; or up to Sep for Oct intakes`** of `admission_year`, or post-decision **`Jan–Aug`** / **`Jan–Sep`** for ED admits) occurred *after* admissions selection even though prior to classes. Tag them **`[POST-DECISION / PRE-MATRICULATION]`**, assign **`+0%`** causal admission weight, **keep them OUT of Section 2's Pre-Admission table cell**, and report them in **Section 3**.
    - **STRICTLY EXCLUDE (`POST-ADMIT CONTAMINATION BAN`):** Any undergraduate research assistantship, big-tech/industry internship, university club presidency, college hackathon award, college dean's list, or university-era MOOC/certificate dated **on or after** matriculation (`>= Fall admission_year`). Count every discarded post-admit item per profile under **Excluded Post-Admit Items Count**, and **never** report them as part of the pre-admission profile.
    - **UNDATED OR AMBIGUOUS-DATE RULE (`[DATE-UNVERIFIED — EXCLUDED FROM CORE SIGNAL]`):**
      - If a certificate, project, or award has **no visible date** AND cannot be anchored to high school via explicit profile metadata (e.g., nested directly under the High School `Education` block or explicitly stating the pre-college grade/year in its description), exclude it from the core signal and tag it **`[DATE-UNVERIFIED — EXCLUDED FROM CORE SIGNAL]`**.
@@ -88,13 +90,13 @@ Return findings strictly in this 5-part structure (preserving exact labels and t
    - Mark missing/gated fields **`[ACCESS-LIMITED]`**. Keep the `Pre-Admission` column strictly restricted to verified pre-decision/pre-cutoff items—**NEVER place `[POST-DECISION / PRE-MATRICULATION]` items inside this cell** (move them to Section 3).
 3. **Excluded / Post-Decision & Unverified Dates Summary:**
    - Explicitly report **`Excluded Undated Items Count`** (mandatory numeric count) and **`Excluded Post-Decision Items Count`**.
-   - List items removed from core signal under **`[DATE-UNVERIFIED — EXCLUDED FROM CORE SIGNAL]`** (including bare same-year `"Issued YYYY"` items and monthless spans starting in `admission_year`), list **`[POST-DECISION / PRE-MATRICULATION]`** items (`Apr–Aug`, or post-ED `Jan–Aug`, `+0%` causal weight), and summarize excluded post-admit categories (e.g., undergrad internships/RA roles stripped to prevent contamination).
+   - List items removed from core signal under **`[DATE-UNVERIFIED — EXCLUDED FROM CORE SIGNAL]`** (including bare same-year `"Issued YYYY"` items and monthless spans starting in `admission_year`), list **`[POST-DECISION / PRE-MATRICULATION]`** items (`Apr–Aug; or up to Sep for Oct intakes`, or post-ED `Jan–Aug`/`Jan–Sep`, `+0%` causal weight), and summarize excluded post-admit categories (e.g., undergrad internships/RA roles stripped to prevent contamination).
 4. **Synthesis: Common Pre-Admission Certification, Project & Award Patterns *(With Indirect Structural Clues)*:**
    - **Direct Patterns:** Recurring high-signal certifications, pre-college project archetypes, and award tiers across verified pre-admission timelines.
    - **Indirect Structural Clues:** Non-obvious patterns revealed by cross-checking timelines and context—for example:
      - *Feeder vs. Non-Feeder Compensation:* How non-feeder admits offset unfamiliar school transcripts via external credentials or independent deployments vs. feeder-school peers.
      - *Commodity MOOC vs. Selective Proof Divide:* Whether generic MOOCs appear primarily *post-admission* or as low-weight background, while actual differentiation comes from externally adjudicated awards or real-world output.
-     - *Pre-Deadline vs. Pre-Matriculation Split:* Credentials earned before application cutoffs (`Nov–Jan`) vs. post-decision summer ramp-ups (`Apr–Aug`, or post-ED `Jan–Aug`, excluded from causal admission weight).
+     - *Pre-Deadline vs. Pre-Matriculation Split:* Credentials earned before application cutoffs (`Nov–Jan`) vs. post-decision summer/pre-matriculation ramp-ups (`Apr–Aug; or up to Sep for Oct intakes`, or post-ED `Jan–Aug`/`Jan–Sep`, excluded from causal admission weight).
      - *Implicit Academic/Scholarship Signals:* National merit distinctions or high school academic honors implying top-decile standing even when GPA/SAT are unlisted.
 5. **Bias & Confidence Boundary (`[LINKEDIN-PRE-ADMIT-SIGNAL]`):**
    - Explicitly tag the synthesis **`[LINKEDIN-PRE-ADMIT-SIGNAL]`**.

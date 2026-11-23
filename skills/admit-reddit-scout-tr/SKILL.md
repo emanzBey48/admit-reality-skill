@@ -1,11 +1,13 @@
 ---
 name: admit-reddit-scout-tr
-description: admit-reality-tr orkestratörü tarafından alt ajan olarak veya kullanıcının doğrudan çağrısıyla tek başına çalıştırılan Reddit profil tarama skill'i. r/collegeresults, r/ApplyingToCollege, r/IntltoUSA, r/chanceme ve hedef ülkeye özgü öğrenci topluluklarında hem kabul alan hem de reddedilen/waitlist profilleri araştırır; 4 adımlı güvenilirlik filtresinden geçirip kaynak bağlantılı [REDDIT-SİNYAL] raporu üretir. İlgisiz sohbetlerde kendiliğinden tetiklenmez.
+description: admit-reality-tr ana orkestratörü ya da admit-admissions-officer-tr kabul komitesi simülatörü tarafından alt ajan olarak (veya kullanıcının doğrudan çağrısıyla tek başına) çalıştırılan v3.0 Reddit profil tarama skill'i. r/collegeresults, r/ApplyingToCollege, r/IntltoUSA, r/chanceme ve hedef ülkeye özgü öğrenci topluluklarında hem kabul alan hem de reddedilen/waitlist profilleri araştırır; 4 adımlı güvenilirlik filtresinden geçirip kaynak bağlantılı [REDDIT-SİNYAL] raporu üretir. İlgisiz sohbetlerde kendiliğinden tetiklenmez.
 ---
 
 # Admit Reddit Scout TR — Yanlılık Filtreli Profil Araştırma Skill'i (`[REDDIT-SİNYAL]`)
 
-> **TETİK KURALI:** Bu skill **yalnızca** `admit-reality-tr` tarafından alt ajan olarak görevlendirildiğinde veya kullanıcı açıkça Reddit kabul/ret profil taraması istediğinde çalıştırılır. İlgisiz sohbetlerde veya oturum açılışında kendiliğinden tetiklenmez.
+> **TETİK KURALI:** Bu skill **yalnızca** `admit-reality-tr` (ana orkestratör) ya da `admit-admissions-officer-tr` (kabul komitesi simülatörü) tarafından alt ajan olarak görevlendirildiğinde veya kullanıcı açıkça Reddit kabul/ret profil taraması istediğinde çalıştırılır. İlgisiz sohbetlerde veya oturum açılışında kendiliğinden tetiklenmez.
+>
+> **v3.0 TESLİM (HANDOFF):** Üretilen ülke-ayrımlı `[REDDIT-SİNYAL]` çıktısı aşağıdaki hiçbir güvenilirlik veya dışlama kuralı gevşetilmeden hem `admit-reality-tr` hem de `admit-admissions-officer-tr` tarafından doğrudan tüketilir.
 
 ## 1. Epistemik Kalibrasyon İlkeleri
 
