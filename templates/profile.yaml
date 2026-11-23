@@ -1,5 +1,5 @@
 # ==============================================================================
-# Admit Reality — Universal Student Profile & Financial Aid Template
+# Admit Reality — Universal Student Profile & Multi-Plan Template (v2.0)
 # ==============================================================================
 # PRIVACY NOTICE:
 #   Copy this template to `my-profile.yaml` or `profile.local.yaml` before
@@ -7,100 +7,126 @@
 #   `.gitignore` so personal details are never accidentally committed.
 #
 # CALIBRATION RULE:
-#   Keep ONLY completed, verifiable, or official pre-deadline scores/outputs
+#   Keep ONLY completed, verifiable, or pre-deadline official scores/outputs
 #   under `verified:`. Put ALL unexecuted plans, drafts, upcoming exams, and
-#   "next semester I will..." goals under `planned_not_counted:`.
-#   By design, anything in `planned_not_counted:` adds +0% to Current Verified
-#   Odds unless you explicitly ask for a separate Hypothetical Scenario row.
+#   "next semester I will..." goals under `this_year_planned_additions:`.
+#   By design, anything in `this_year_planned_additions:` ALWAYS adds +0% to
+#   Current Verified Odds (no exceptions). Setting `request_year_end_scenario: true`
+#   only opens a separate Year-End Scenario column for submission-feasible items
+#   (and only when the user explicitly requests admission odds).
 # ==============================================================================
 
-schema_version: "1.0"
+schema_version: "2.0"
 
 # ------------------------------------------------------------------------------
-# 1. Target Universities
+# 1. Student Status & Timeline Context
 # ------------------------------------------------------------------------------
-# Specify each target school, intended major/college, and application round.
-# Allowed `round` values: ED | EA | REA | RD (add ED2 if applicable)
-target_universities:
-  - school: "Example University A"
-    college_or_division: "College of Arts & Sciences"
-    major: "Computer Science"
-    round: "ED"                      # ED | EA | REA | RD
-    notes: "Verify whether major is direct-admit or open-entry; check international aid policy."
-
-  - school: "Example Institute B"
-    college_or_division: "School of Engineering"
-    major: "Computer Science & Engineering"
-    round: "RD"                      # ED | EA | REA | RD
-    notes: "Direct-admit engineering/CS cap expected."
+# `expected_graduation_year` determines ONLY the applicant's own high school
+# graduation and Plan A/B/C application cycle calendar. `admit-linkedin-scout`
+# independently derives each inspected profile's `admission_year` cutoff from
+# that profile's own target university `Education` entry.
+student_status:
+  current_grade: 11                            # e.g., 10 | 11 | 12 | gap_year
+  expected_graduation_year: 2028               # Determines applicant's own application cycle only
+  curriculum_and_school_type: "National STEM curriculum — public comprehensive high school"
+  citizenship: "Country Z (Non-U.S. / Non-EU citizen)"
+  residence_country: "Country Z"
+  eu_citizenship_or_residency: false           # Optional: true if holding EU/EEA/Swiss citizenship or qualifying residency (EU vs. non-EU quotas)
 
 # ------------------------------------------------------------------------------
-# 2. Citizenship & Curriculum
+# 2. Multi-Country Application Plans (Isolated Ecosystems: Plan A / B / C)
 # ------------------------------------------------------------------------------
-citizenship_and_curriculum:
-  # Determines domestic vs. international admissions pool and financial aid rules.
-  # Options: domestic | domestic_permanent_resident | international | dual_citizen_us
-  citizenship_status: "international"
-  country_or_region: "Country X (Non-U.S. Applicant)"
-  # Options: us_high_school | ib_diploma | ap_capstone | a_levels | national | vocational | mixed
-  curriculum: "national"
-  instruction_language: "Native language (non-English)"
-  expected_graduation_year: 2027
-  application_cycle: "Fall 2027 Entry"
+# Each plan is evaluated strictly within its own country's admissions laws,
+# funding rules, and De Facto Mandatory norms—never blend U.S. holistic/CDS
+# assumptions into European or domestic exam-based targets.
+# Allowed `round` values (where applicable): ED | ED1 | ED2 | EA | REA | RD | rolling | UCAS | intake_specific | national_exam
+plans:
+  plan_a:
+    country: "Country X (e.g., United States)"
+    intended_major: "Computer Science / AI"
+    target_universities:
+      - school: "Example University A"
+        college_or_division: "College of Arts & Sciences"
+        round: "ED"                            # ED | ED1 | ED2 | EA | REA | RD | rolling | UCAS | intake_specific | national_exam
+      - school: "Example Institute B"
+        college_or_division: "School of Engineering"
+        round: "RD"
+
+  plan_b:
+    country: "Country Y (e.g., European Public Technical University)"
+    intended_major: "Computer Science & Engineering"
+    target_universities:
+      - school: "Example Technical University C"
+        college_or_division: "Department of Computer Science"
+        round: "RD"
+
+  plan_c:
+    country: "Country Z (Domestic Merit Fallback)"
+    intended_major: "Computer Engineering"
+    target_universities:
+      - school: "Example National University D"
+        college_or_division: "Faculty of Engineering (Full Merit Track)"
+        round: "national_exam"
 
 # ------------------------------------------------------------------------------
 # 3. Financial Aid & Budget Reality
 # ------------------------------------------------------------------------------
-# Critical for calibration: Need-aware schools often cut full-aid international
-# admission odds by 2x–5x compared to full-pay applicants. Never leave blank
+# Critical for calibration: Need-aware institutions often cut full-aid
+# international odds by 2x–5x compared to full-pay applicants. Never leave blank
 # without expecting `[MISSING / ESTIMATED]` flags and wider probability bands.
 financial_aid:
   # Allowed values: full_aid | partial_aid | full_pay
   need_tier: "full_aid"
-  # Maximum annual amount (USD) your family can realistically pay per year
-  # toward tuition + room & board (set to 95000+ if full_pay).
+  # Maximum annual USD your family can realistically contribute toward tuition
+  # plus living costs (set to 95000+ if full_pay).
   max_annual_budget_usd: 2500
   # Estimated Expected Family Contribution (USD/year), or null if unknown.
   efc_estimate: 2500
-  requires_aid_all_four_years: true
-  ed_binding_affordability_note: "Can only honor binding ED if net cost stays at or below max_annual_budget_usd."
+  aid_notes: "Requires ~95%+ COA grant coverage in Plan A; Plan B requires tuition-free or low-tuition + living stipend; Plan C relies on domestic merit scholarship."
+  # Optional per-plan financial overrides when Plan A/B/C differ (e.g., separate loan/blocked-account budget for Plan B).
+  # Example:
+  # plan_aid_overrides:
+  #   - plan: "plan_b"
+  #     need_tier: "partial_aid"
+  #     max_annual_budget_usd: 14000
+  #     notes: "Covers blocked-account living proof only if statutory tuition <= €1,500/yr."
+  plan_aid_overrides: []
 
 # ------------------------------------------------------------------------------
 # 4. High School Context & Readability
 # ------------------------------------------------------------------------------
-# Helps the Admissions Officer / Devil's Advocate pass assess how easily
-# U.S. readers can interpret grades, course rigor, and recommendation letters.
+# Helps evaluate how easily international/foreign admissions readers can
+# interpret local transcript grades, available rigor, and counselor letters.
 school_context:
   # Options: feeder_private | magnet_stem | public_comprehensive | international_private | national_specialized | vocational | homeschool
   school_type: "public_comprehensive"
   # Describe the hardest academic track offered at your school and whether you took it.
   # Options: max_available | high_rigor | moderate_rigor | constrained_by_school_offerings
-  rigor_available: "max_available"
-  rigor_details: "Top STEM/Math track available; school does not offer AP/IB internally, so 2 AP exams were taken externally."
+  rigor_available: "max_available (top STEM track; 2 external AP exams self-studied because school has no AP/IB)"
+  counseling_experience: "Non-feeder public school; 0–1 international applicants/year; counselor unfamiliar with U.S./EU formats"
   grading_scale: "0-100 unweighted national scale (90+ considered top tier)"
-  counselor_and_feeder_history: "Non-feeder public school; 0-1 U.S. applicants per year; counselor writes in English with limited U.S. formatting familiarity."
 
 # ------------------------------------------------------------------------------
 # 5. Verified & Completed Evidence ONLY
 # ------------------------------------------------------------------------------
-# Only record grades, scores, distinctions, and shipped work that ALREADY exist
-# and can be documented on an application submitted before the round deadline.
+# Only record grades, scores, distinctions, and shipped outputs that ALREADY
+# exist and can be documented before application cutoffs.
 # Leave missing items as `null` — the skill will tag them `[MISSING / ESTIMATED]`.
 verified:
   gpa:
     unweighted: "94.5 / 100"
     weighted: null
-    # Optional U.S. 4.0 conversion only if officially issued by school; otherwise leave null.
+    # Optional 4.0 conversion only if officially issued by school; otherwise null.
     official_4_0_equivalent: null
-    transcript_trend: "Consistent across Grades 9–11 (Grade 12 Q1 pending)"
+    transcript_trend: "Consistent across Grades 9–10 (Grade 11 in progress)"
 
   class_rank:
-    # Exact rank (e.g., "3 / 185") or official decile/percentile if reported; null if unranked.
+    # Exact rank (e.g., "3 / 185") or official decile/percentile; null if unranked.
     rank_or_percentile: "Top 3% (counselor-confirmed decile)"
     graduating_class_size: 185
 
   standardized_tests:
-    sat_total: 1520                  # Leave null if test-optional or not yet taken
+    sat_total: 1520                            # Leave null if not yet taken
     sat_breakdown:
       math: 790
       ebrw: 730
@@ -112,35 +138,51 @@ verified:
       - exam: "AP Computer Science A"
         score: "5"
         status: "official_score"
+    # Official national university entrance exams or target-country admissions tests (e.g., TestAS, TOLC/CEnT-S, TMUA, national placement rank).
+    # Example:
+    # national_or_entrance_exams:
+    #   - exam: "National University Entrance Exam (Mock/Official)"
+    #     score_or_percentile: "Top 1.2%"
+    #     status: "official_score"
+    national_or_entrance_exams: []
 
   english_proficiency:
     # Required for most non-native / non-English-curriculum international applicants.
-    test_type: "TOEFL iBT"           # TOEFL iBT | IELTS | Duolingo English Test | native_or_waived
+    test_type: "TOEFL iBT"                     # TOEFL iBT | IELTS | Duolingo English Test | native_or_waived
     score: 108
     subscores: "R: 28, L: 28, S: 25, W: 27"
 
-  # Externally validated awards, competitions, or selective programs ALREADY won/completed.
+  # Optional non-English instruction language certifications for Plan B/C targets (e.g., TestDaF/Goethe, CILS/CELI, DELF/DALF).
+  # Example:
+  # additional_language_proficiencies:
+  #   - language: "German"
+  #     test_type: "Goethe-Zertifikat"
+  #     level_or_score: "B2"
+  #     status: "official_score"
+  additional_language_proficiencies: []
+
+  # Externally validated awards, competitions, or selective programs ALREADY won.
   # Do NOT list participation certificates or unannounced results here.
   completed_distinctions:
     - title: "National Informatics Olympiad — Honorable Mention (Top 25 nationally)"
-      scope: "national"              # international | national | regional | school
-      year: 2025
+      scope: "national"                        # international | national | regional | school
+      year: 2026
       verification: "Official Ministry/Olympiad results archive"
     - title: "Regional Science & Engineering Fair — 1st Place, Applied Computing"
       scope: "regional"
-      year: 2025
+      year: 2026
       verification: "Public winner list"
 
   # Completed, publicly verifiable research outputs or shipped products with real adoption.
-  # Small unshipped hobby repos or unreviewed drafts belong in `planned_not_counted`, NOT here.
+  # Small unshipped hobby repos or unreviewed drafts belong in `this_year_planned_additions:`.
   publications_or_products:
     - title: "Open-Source Environmental Sensor Calibration CLI"
-      type: "open_source_product"    # peer_reviewed_paper | open_source_product | commercial_product | patent | none
+      type: "open_source_product"              # peer_reviewed_paper | open_source_product | commercial_product | patent | none
       status: "shipped_and_adopted"
       verifiable_metrics: "360+ GitHub stars; actively deployed by 12 local monitoring stations; documented v1.4 release."
     - title: "Peer-Reviewed Short Paper on Low-Cost Sensor Drift Correction"
       type: "peer_reviewed_paper"
-      status: "published"            # published | accepted_in_press (NOT draft/submitted)
+      status: "published"                      # published | accepted_in_press (NOT draft/submitted)
       venue: "National Undergraduate & Youth Computing Symposium Proceedings (peer-reviewed)"
 
   # Independent recommenders beyond standard school counselor/teachers who supervised real work.
@@ -153,30 +195,31 @@ verified:
   sustained_activities_or_work:
     - role: "Part-time IT & Database Assistant at Local Community Clinic"
       hours_per_week: 8
-      years: "Grades 11–12"
+      years: "Grades 10–11"
       context: "Paid work supporting household expenses."
 
 # ------------------------------------------------------------------------------
-# 6. Planned / Unverified / In-Progress Items (+0% STRICT ANTI-INFLATION ZONE)
+# 6. This Year Planned Additions (+0% STRICT ANTI-INFLATION ZONE)
 # ------------------------------------------------------------------------------
-# Everything below MUST contribute +0% to Current Verified Odds.
-# It is tracked separately to audit deadline feasibility (pre-ED vs. post-RD)
-# and—ONLY if explicitly requested—to model a labeled Hypothetical Scenario.
-planned_not_counted:
+# Everything below ALWAYS contributes +0% to Current Verified Odds.
+# Items are audited against application submission & file-review cutoffs across
+# Plan A/B/C and—ONLY when `request_year_end_scenario: true` AND odds are
+# requested by the user—feasible non-MOOC items are modeled in a separate Year-End Scenario column.
+this_year_planned_additions:
   anti_inflation_rule: "+0% to Current Verified Odds (mandatory)"
-  request_separate_hypothetical_scenario: false
+  request_year_end_scenario: false
 
   upcoming_exams:
-    - item: "SAT retake target (aiming 1560+)"
-      scheduled_date: "2026-12-05"
-      deadline_check: "Too late for ED (Nov 1); feasible for RD (Jan 1) only if scores release on time."
+    - item: "SAT retake target (aiming 1560+) or Plan B math entrance exam"
+      scheduled_date: "2027-05-08"
+      deadline_check: "Eligible before Grade 12 early rounds if official scores release on schedule."
 
   pending_competitions_or_awards:
     - item: "National Olympiad Round 2"
-      expected_result_date: "2027-03-15"
-      deadline_check: "Results arrive after RD review cutoff; cannot move this cycle's odds (+0%)."
+      expected_result_date: "2027-04-15"
+      deadline_check: "Grade 11 spring completion; contributes +0% until official results publish."
 
-  in_progress_drafts_or_projects:
+  in_progress_projects_or_drafts:
     - item: "Unreviewed manuscript draft on time-series forecasting"
       status: "draft_not_submitted"
       anti_inflation_note: "Unreviewed drafts and preprints add +0%."

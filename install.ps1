@@ -1,11 +1,13 @@
 <#
 .SYNOPSIS
-    Installs the admit-reality skill into a target AI agent workspace.
+    Installs the admit-reality v2.0 skill suite into a target AI agent workspace.
 
 .DESCRIPTION
-    Copies either the English (admit-reality) or Turkish (admit-reality-tr)
-    skill into the appropriate directory for Antigravity, Codex, Claude Code,
-    or Cursor.
+    Copies either the English skill pack (admit-reality, admit-reddit-scout,
+    admit-x-scout, admit-linkedin-scout) or Turkish skill pack
+    (admit-reality-tr, admit-reddit-scout-tr, admit-x-scout-tr,
+    admit-linkedin-scout-tr) into the appropriate directory for Antigravity,
+    Codex, Claude Code, or Cursor.
 
 .PARAMETER Target
     Target agent platform: antigravity, codex, claude, or cursor. Defaults to antigravity.
@@ -13,17 +15,23 @@
 .PARAMETER Lang
     Skill language: en or tr. Defaults to en.
 
+.PARAMETER Skill
+    Which skill(s) to install: all, core, reddit, x, or linkedin. Defaults to all.
+
 .PARAMETER ProjectPath
     Target workspace/project directory. Created if it does not already exist.
 
 .PARAMETER Force
-    Overwrite an existing installation at the target destination.
+    Overwrite existing installation(s) at the target destination.
 
 .EXAMPLE
     .\install.ps1 -Target antigravity -ProjectPath "C:\path\to\workspace"
 
 .EXAMPLE
-    .\install.ps1 -Target claude -Lang tr -ProjectPath "C:\path\to\workspace" -Force
+    .\install.ps1 -Target claude -Lang tr -Skill all -ProjectPath "C:\path\to\workspace" -Force
+
+.EXAMPLE
+    .\install.ps1 -Target cursor -Lang en -Skill linkedin -ProjectPath "C:\path\to\workspace"
 #>
 
 [CmdletBinding()]
@@ -33,6 +41,9 @@ param(
 
     [ValidateSet("en", "tr")]
     [string]$Lang = "en",
+
+    [ValidateSet("all", "core", "reddit", "x", "linkedin")]
+    [string]$Skill = "all",
 
     [Parameter(Mandatory = $true, HelpMessage = "Path to the target project workspace directory.")]
     [ValidateNotNullOrEmpty()]
@@ -56,65 +67,10 @@ function ConvertTo-YamlDoubleQuoted {
     return '"' + $escaped + '"'
 }
 
-$TargetNorm = $Target.ToLowerInvariant()
-$LangNorm = $Lang.ToLowerInvariant()
-$SkillName = if ($LangNorm -eq "tr") { "admit-reality-tr" } else { "admit-reality" }
+function Get-CursorMdcContent {
+    param([string]$SourceSkillFile)
 
-$ScriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
-$SourceDir = Join-Path (Join-Path $ScriptDir "skills") $SkillName
-$SourceSkillFile = Join-Path $SourceDir "SKILL.md"
-
-if (-not (Test-Path -LiteralPath $SourceDir -PathType Container)) {
-    Fail-Install "Source skill directory not found: $SourceDir"
-}
-if (-not (Test-Path -LiteralPath $SourceSkillFile -PathType Leaf)) {
-    Fail-Install "Source SKILL.md not found: $SourceSkillFile"
-}
-
-if ([string]::IsNullOrWhiteSpace($ProjectPath)) {
-    Fail-Install "ProjectPath cannot be empty or whitespace."
-}
-if (Test-Path -LiteralPath $ProjectPath -PathType Leaf) {
-    Fail-Install "ProjectPath points to an existing file; expected a directory: $ProjectPath"
-}
-if (-not (Test-Path -LiteralPath $ProjectPath -PathType Container)) {
-    New-Item -ItemType Directory -Path $ProjectPath -Force | Out-Null
-    Write-Host "Created workspace directory: $ProjectPath"
-}
-
-$ResolvedProjectPath = (Resolve-Path -LiteralPath $ProjectPath).Path
-
-switch ($TargetNorm) {
-    { $_ -in @("antigravity", "codex") } {
-        $DestDir = Join-Path (Join-Path (Join-Path $ResolvedProjectPath ".agents") "skills") $SkillName
-        $DestFile = Join-Path $DestDir "SKILL.md"
-    }
-    "claude" {
-        $DestDir = Join-Path (Join-Path (Join-Path $ResolvedProjectPath ".claude") "skills") $SkillName
-        $DestFile = Join-Path $DestDir "SKILL.md"
-    }
-    "cursor" {
-        $DestDir = Join-Path (Join-Path $ResolvedProjectPath ".cursor") "rules"
-        $DestFile = Join-Path $DestDir "admit-reality.mdc"
-    }
-    default {
-        Fail-Install "Unsupported target: $Target"
-    }
-}
-
-$Utf8NoBom = [System.Text.UTF8Encoding]::new($false)
-
-if ($TargetNorm -eq "cursor") {
-    if (Test-Path -LiteralPath $DestFile -PathType Container) {
-        Fail-Install "Destination path is a directory, expected a file: $DestFile"
-    }
-    if (Test-Path -LiteralPath $DestFile -PathType Leaf) {
-        if (-not $Force) {
-            Fail-Install "Cursor rule already exists at '$DestFile'. Re-run with -Force to overwrite."
-        }
-        Write-Host "Updating existing Cursor rule (-Force): $DestFile"
-    }
-
+    $Utf8NoBom = [System.Text.UTF8Encoding]::new($false)
     $RawContent = [System.IO.File]::ReadAllText($SourceSkillFile, $Utf8NoBom)
     $Normalized = $RawContent.TrimStart([char]0xFEFF).Replace("`r`n", "`n").Replace("`r", "`n")
 
@@ -122,13 +78,32 @@ if ($TargetNorm -eq "cursor") {
         Fail-Install "Invalid YAML frontmatter in source SKILL.md: $SourceSkillFile"
     }
 
-    $Frontmatter = $Matches[1]
+    $FrontmatterLines = $Matches[1] -split "`n"
     $Body = $Matches[2].TrimStart("`n")
 
     $Description = $null
-    foreach ($Line in ($Frontmatter -split "`n")) {
-        if ($Line -match "^\s*description\s*:\s*(.+?)\s*$") {
+    $CollectingMultiline = $false
+    $MultilineParts = [System.Collections.Generic.List[string]]::new()
+
+    foreach ($Line in $FrontmatterLines) {
+        if ($CollectingMultiline) {
+            if ($Line -match "^\s+(.+?)\s*$") {
+                $MultilineParts.Add($Matches[1])
+                continue
+            }
+            else {
+                $Description = ($MultilineParts -join " ").Trim()
+                $CollectingMultiline = $false
+                break
+            }
+        }
+
+        if ($Line -match "^\s*description\s*:\s*(.*)$") {
             $val = $Matches[1].Trim()
+            if ($val -in @(">", ">-", "|", "|-", "")) {
+                $CollectingMultiline = $true
+                continue
+            }
             if (($val.StartsWith('"') -and $val.EndsWith('"')) -or ($val.StartsWith("'") -and $val.EndsWith("'"))) {
                 if ($val.Length -ge 2) {
                     $val = $val.Substring(1, $val.Length - 2)
@@ -139,12 +114,12 @@ if ($TargetNorm -eq "cursor") {
         }
     }
 
-    if ([string]::IsNullOrWhiteSpace($Description)) {
-        Fail-Install "Could not extract 'description' from frontmatter in: $SourceSkillFile"
+    if ($CollectingMultiline -and $MultilineParts.Count -gt 0) {
+        $Description = ($MultilineParts -join " ").Trim()
     }
 
-    if (-not (Test-Path -LiteralPath $DestDir -PathType Container)) {
-        New-Item -ItemType Directory -Path $DestDir -Force | Out-Null
+    if ([string]::IsNullOrWhiteSpace($Description)) {
+        Fail-Install "Could not extract 'description' from frontmatter in: $SourceSkillFile"
     }
 
     $YamlDesc = ConvertTo-YamlDoubleQuoted -Value $Description
@@ -153,48 +128,189 @@ if ($TargetNorm -eq "cursor") {
         $MdcContent += "`n"
     }
 
-    [System.IO.File]::WriteAllText($DestFile, $MdcContent, $Utf8NoBom)
+    return $MdcContent
+}
+
+$TargetNorm = $Target.ToLowerInvariant()
+$LangNorm = $Lang.ToLowerInvariant()
+$SkillNorm = $Skill.ToLowerInvariant()
+
+if ([string]::IsNullOrWhiteSpace($ProjectPath)) {
+    Fail-Install "ProjectPath cannot be empty or whitespace."
+}
+if (Test-Path -LiteralPath $ProjectPath -PathType Leaf) {
+    Fail-Install "ProjectPath points to an existing file; expected a directory: $ProjectPath"
+}
+
+$SkillSuffix = if ($LangNorm -eq "tr") { "-tr" } else { "" }
+$SkillCatalog = @{
+    "core"     = "admit-reality$SkillSuffix"
+    "reddit"   = "admit-reddit-scout$SkillSuffix"
+    "x"        = "admit-x-scout$SkillSuffix"
+    "linkedin" = "admit-linkedin-scout$SkillSuffix"
+}
+
+$SelectedKeys = if ($SkillNorm -eq "all") {
+    @("core", "reddit", "x", "linkedin")
 }
 else {
-    if (Test-Path -LiteralPath $DestDir -PathType Leaf) {
-        Fail-Install "Destination path is an existing file, expected a directory: $DestDir"
+    @($SkillNorm)
+}
+
+$ScriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+$SkillsRoot = Join-Path $ScriptDir "skills"
+$Utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+
+# Pre-flight validation across all selected skills before touching disk
+$ProjectExists = Test-Path -LiteralPath $ProjectPath -PathType Container
+$PreCheckBase = if ($ProjectExists) { (Resolve-Path -LiteralPath $ProjectPath).Path } else { $null }
+
+$InstallPlan = [System.Collections.Generic.List[hashtable]]::new()
+
+foreach ($Key in $SelectedKeys) {
+    $SkillName = $SkillCatalog[$Key]
+    $SourceDir = Join-Path $SkillsRoot $SkillName
+    $SourceSkillFile = Join-Path $SourceDir "SKILL.md"
+
+    if (-not (Test-Path -LiteralPath $SourceDir -PathType Container)) {
+        Fail-Install "Source skill directory not found: $SourceDir"
     }
-    if (Test-Path -LiteralPath $DestDir -PathType Container) {
-        if (-not $Force) {
-            Fail-Install "Skill is already installed at '$DestDir'. Re-run with -Force to overwrite."
-        }
-        Write-Host "Updating existing skill installation (-Force): $DestDir"
-        Remove-Item -LiteralPath $DestDir -Recurse -Force
+    if (-not (Test-Path -LiteralPath $SourceSkillFile -PathType Leaf)) {
+        Fail-Install "Source SKILL.md not found: $SourceSkillFile"
     }
 
-    New-Item -ItemType Directory -Path $DestDir -Force | Out-Null
-    Copy-Item -Path (Join-Path $SourceDir "*") -Destination $DestDir -Recurse -Force
+    $MdcContent = $null
+    if ($TargetNorm -eq "cursor") {
+        $MdcContent = Get-CursorMdcContent -SourceSkillFile $SourceSkillFile
+    }
+
+    if ($null -ne $PreCheckBase) {
+        switch ($TargetNorm) {
+            { $_ -in @("antigravity", "codex") } {
+                $CheckDir = Join-Path (Join-Path (Join-Path $PreCheckBase ".agents") "skills") $SkillName
+                if (Test-Path -LiteralPath $CheckDir -PathType Leaf) {
+                    Fail-Install "Destination path is an existing file, expected a directory: $CheckDir"
+                }
+                if ((Test-Path -LiteralPath $CheckDir -PathType Container) -and (-not $Force)) {
+                    Fail-Install "Skill '$SkillName' is already installed at '$CheckDir'. Re-run with -Force to overwrite."
+                }
+            }
+            "claude" {
+                $CheckDir = Join-Path (Join-Path (Join-Path $PreCheckBase ".claude") "skills") $SkillName
+                if (Test-Path -LiteralPath $CheckDir -PathType Leaf) {
+                    Fail-Install "Destination path is an existing file, expected a directory: $CheckDir"
+                }
+                if ((Test-Path -LiteralPath $CheckDir -PathType Container) -and (-not $Force)) {
+                    Fail-Install "Skill '$SkillName' is already installed at '$CheckDir'. Re-run with -Force to overwrite."
+                }
+            }
+            "cursor" {
+                $CheckFile = Join-Path (Join-Path (Join-Path $PreCheckBase ".cursor") "rules") "$SkillName.mdc"
+                if (Test-Path -LiteralPath $CheckFile -PathType Container) {
+                    Fail-Install "Destination path is a directory, expected a file: $CheckFile"
+                }
+                if ((Test-Path -LiteralPath $CheckFile -PathType Leaf) -and (-not $Force)) {
+                    Fail-Install "Cursor rule already exists at '$CheckFile'. Re-run with -Force to overwrite."
+                }
+            }
+            default {
+                Fail-Install "Unsupported target: $Target"
+            }
+        }
+    }
+
+    $InstallPlan.Add(@{
+        Key             = $Key
+        SkillName       = $SkillName
+        SourceDir       = $SourceDir
+        SourceSkillFile = $SourceSkillFile
+        MdcContent      = $MdcContent
+    })
+}
+
+if (-not $ProjectExists) {
+    New-Item -ItemType Directory -Path $ProjectPath -Force | Out-Null
+    Write-Host "Created workspace directory: $ProjectPath"
+}
+
+$ResolvedProjectPath = (Resolve-Path -LiteralPath $ProjectPath).Path
+$InstalledResults = [System.Collections.Generic.List[hashtable]]::new()
+
+foreach ($Item in $InstallPlan) {
+    $SkillName = $Item.SkillName
+    $SourceDir = $Item.SourceDir
+
+    switch ($TargetNorm) {
+        { $_ -in @("antigravity", "codex") } {
+            $DestDir = Join-Path (Join-Path (Join-Path $ResolvedProjectPath ".agents") "skills") $SkillName
+            $DestFile = Join-Path $DestDir "SKILL.md"
+        }
+        "claude" {
+            $DestDir = Join-Path (Join-Path (Join-Path $ResolvedProjectPath ".claude") "skills") $SkillName
+            $DestFile = Join-Path $DestDir "SKILL.md"
+        }
+        "cursor" {
+            $DestDir = Join-Path (Join-Path $ResolvedProjectPath ".cursor") "rules"
+            $DestFile = Join-Path $DestDir "$SkillName.mdc"
+        }
+        default {
+            Fail-Install "Unsupported target: $Target"
+        }
+    }
+
+    if ($TargetNorm -eq "cursor") {
+        if (Test-Path -LiteralPath $DestFile -PathType Leaf) {
+            Write-Host "Updating existing Cursor rule (-Force): $DestFile"
+        }
+        if (-not (Test-Path -LiteralPath $DestDir -PathType Container)) {
+            New-Item -ItemType Directory -Path $DestDir -Force | Out-Null
+        }
+        [System.IO.File]::WriteAllText($DestFile, $Item.MdcContent, $Utf8NoBom)
+    }
+    else {
+        if (Test-Path -LiteralPath $DestDir -PathType Container) {
+            Write-Host "Updating existing skill installation (-Force): $DestDir"
+            Remove-Item -LiteralPath $DestDir -Recurse -Force
+        }
+        New-Item -ItemType Directory -Path $DestDir -Force | Out-Null
+        Copy-Item -Path (Join-Path $SourceDir "*") -Destination $DestDir -Recurse -Force
+    }
 
     if (-not (Test-Path -LiteralPath $DestFile -PathType Leaf)) {
         Fail-Install "Installation verification failed; missing expected file: $DestFile"
     }
+
+    $InstalledResults.Add(@{
+        SkillName = $SkillName
+        DestFile  = $DestFile
+    })
 }
 
+$CoreSkillName = $SkillCatalog["core"]
+
 Write-Host ""
-Write-Host "Installed admit-reality skill successfully." -ForegroundColor Green
+Write-Host "Installed admit-reality v2.0 skill(s) successfully." -ForegroundColor Green
 Write-Host "  Target : $TargetNorm"
-Write-Host "  Lang   : $LangNorm ($SkillName)"
-Write-Host "  Path   : $DestFile"
+Write-Host "  Lang   : $LangNorm"
+Write-Host "  Selection : $SkillNorm ($($InstalledResults.Count) skill(s))"
+foreach ($Res in $InstalledResults) {
+    Write-Host "    - $($Res.SkillName) -> $($Res.DestFile)"
+}
 Write-Host ""
 Write-Host "Example invocation:"
 if ($TargetNorm -eq "cursor") {
     if ($LangNorm -eq "tr") {
-        Write-Host '  Use @admit-reality in Cursor chat (Turkish) to evaluate realistic admission odds for <University> (ED/RD) given your profile and financial aid tier.'
+        Write-Host "  Use @$CoreSkillName in Cursor chat (Turkish) to evaluate realistic admission odds across Plan A/B/C given your profile and financial aid tier."
     }
     else {
-        Write-Host '  Use @admit-reality to evaluate my realistic admission odds for <University> (ED and RD) given my profile and financial aid need.'
+        Write-Host "  Use @$CoreSkillName to evaluate my realistic admission odds across Plan A/B/C given my profile and financial aid need."
     }
 }
 else {
     if ($LangNorm -eq "tr") {
-        Write-Host "  `"Use the $SkillName skill (Turkish) to evaluate realistic admission odds for <University> (ED and RD) given my profile and financial aid tier.`""
+        Write-Host "  `"Use the $CoreSkillName skill (Turkish) to evaluate realistic admission odds across Plan A/B/C given my profile and financial aid tier.`""
     }
     else {
-        Write-Host "  `"Use the $SkillName skill to evaluate my realistic admission odds for <University> (ED and RD) given my profile and need for full financial aid.`""
+        Write-Host "  `"Use the $CoreSkillName skill to evaluate my realistic admission odds across Plan A/B/C given my profile and need for full financial aid.`""
     }
 }
