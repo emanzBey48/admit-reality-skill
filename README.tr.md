@@ -1,23 +1,23 @@
-# Admit Reality v3.0 (`admit-reality`)
+# Admit Reality v3.1 (`admit-reality`)
 
-> **AI kodlama ve araştırma ajanları için sıfır pohpohlamalı, 10 uzman ajanlı üniversite kabul gerçekliği, uygunluk filtreli fırsat keşfi ve çakışmasız yol haritası paketi.**
+> **AI kodlama ve araştırma ajanları için sıfır pohpohlamalı, 11 uzman ajanlı üniversite kabul gerçekliği, adlî Common Data Set denetimi, uygunluk filtreli fırsat keşfi ve çakışmasız yol haritası paketi.**
 
 [English Documentation (README.md)](./README.md)
 
 İnternetteki "kabul şansı hesaplayıcı" araçların ve tek prompt'luk yapay zekâ yanıtlarının büyük çoğunluğu aynı nedenlerle yanıltıcıdır: **seni memnun etmek için olasılıkları şişirirler**, genel kabul oranına yapışırlar, uluslararası ve doğrudan bölüme kabul (direct-admit CS) kotalarını yok sayarlar, **need-blind vs. need-aware** burs cezalarını (`2x–5x` düşüş) atlarlar, farklı ülkelerin kabul kanunlarını birbirine karıştırırlar, henüz yapılmamış planlara veya `$9.000` ücretli "pay-to-play" yaz okullarına puan eklerler ve LinkedIn'deki üniversite sonrası stajları lise kıstası sanırlar.
 
-**`admit-reality` v3.0**, tekil tahmini **10 uzman skill ve 6 aşamalı modüler mimari** ile değiştirir (**Antigravity**, **Codex**, **Claude Code** ve **Cursor** uyumlu). Tüm skill'ler **yalnızca kullanıcı açıkça çağırdığında çalışır**—oturum başında veya rutin sohbetlerde asla kendiliğinden tetiklenmez.
+**`admit-reality` v3.1**, tekil tahmini **11 uzman skill ve 6 aşamalı modüler mimari** ile değiştirir (**Antigravity**, **Codex**, **Claude Code** ve **Cursor** uyumlu). Tüm skill'ler **yalnızca kullanıcı açıkça çağırdığında çalışır**—oturum başında veya rutin sohbetlerde asla kendiliğinden tetiklenmez.
 
 ---
 
-## Neden 10 Uzman Ajan? (Tek Prompt'luk Araçlarla Farkı)
+## Neden 11 Uzman Ajan? (Tek Prompt'luk Araçlarla Farkı)
 
-Tek bir yekpare prompt; CV denetimini, ülke mevzuatını, sosyal medya gürültüsünü, program prestijini, olasılık matematiğini ve takvim planlamasını tek bir yanlı geçişte birbirine karıştırır. İşin **10 ayrı uzman skill'e** bölünmesi katı izolasyon ve çapraz denetim sağlar:
+Tek bir yekpare prompt; CV denetimini, ülke mevzuatını, Common Data Set tablolarının adlî analizini, sosyal medya gürültüsünü, program prestijini, olasılık matematiğini ve takvim planlamasını tek bir yanlı geçişte birbirine karıştırır. İşin **11 ayrı uzman skill'e** bölünmesi katı izolasyon ve çapraz denetim sağlar:
 
-| Sıradan "Chance Me" / Tek Prompt | `admit-reality` v3.0 (10 Uzman Ajanlı Mimari) |
+| Sıradan "Chance Me" / Tek Prompt | `admit-reality` v3.1 (11 Uzman Ajanlı Mimari) |
 | :--- | :--- |
-| Genel kabul oranından tahmin yürütür | **Common Data Set (`CDS B2/C1/C7/C9/C21/H6/H7`)** / resmî ulusal verilere + **uluslararası & bölüm kotası baz oranına** çapalanır; kancasız ED indirimi ve **Need-Blind Yığılma Paradoksunu** uygular |
-| Burs ihtiyacının etkisini geçiştirir | Politikayı **vatandaşlık × başvuru turu** bazında doğrular; need-aware `full_aid` çarpanını (`~0.2x–0.5x`) işletir ve Plan B/C'de **Yalnız Kabul (`Admission-Only`)** vs. **Vize-Bütçe Karşılanabilir (`Visa-Affordable`)** ayrımı yapar |
+| Genel kabul oranından tahmin yürütür | [`admit-cds-analyst-tr`](./skills/admit-cds-analyst-tr/SKILL.md) resmî `.edu` **Common Data Set (`CDS B2/C1/C7/C9–C12/C21/G/H2/H2A/H6/H7`)** verilerini çıkarır; kancasız ED indirimi, C7 `Not Considered` mit elemesi ve **Need-Blind Yığılma Paradoksunu** uygular |
+| Burs ihtiyacının etkisini geçiştirir | **4 Adımlı CDS H6 Burs Eleme Filtresini** işletir (`$0` burslu okullarda `[CDS-SIFIR-ULUSLARARASI-BURS]`, `<20` sembolik havuz, 1. yıl burs kilidi); need-aware `full_aid` çarpanını (`~0.2x–0.5x`) ve Plan B/C'de **Yalnız Kabul** vs. **Vize-Bütçe Karşılanabilir** ayrımını uygular |
 | ABD, Avrupa ve yerel kuralları harmanlar | Her hedef ülke için ayrı [`admit-country-researcher-tr`](./skills/admit-country-researcher-tr/SKILL.md) ajanıyla **Katı Ülke İzolasyonu** uygular (**Dal A** bütüncül vs. **Dal B** deterministik sınav/denklik) |
 | Kâğıt üstündeki asgari şartla yetinir | **3 Katmanlı Ülke Hunisi** kurar: **Katman 1** (Ulusal Denklik & Vize Solvensi) → **Katman 2** (Üniversite/Bölüm/Burs) → **Katman 3 (`Dolaylı Zorunlu` / De Facto Mandatory)** yazısız fiilî eşikler |
 | Yaşı/vatandaşlığı tutmayan veya paralı kamp önerir | [`admit-opportunity-scout-tr`](./skills/admit-opportunity-scout-tr/SKILL.md) yaş, doğum yılı, vatandaşlık, sınıf ve bütçeyle (`[UYGUN-DEĞİL — DIŞLANDI]`) eler; [`admit-prestige-evaluator-tr`](./skills/admit-prestige-evaluator-tr/SKILL.md) ücretli kampları **`[PAY-TO-PLAY / +0% ETKİ]`** damgalar |
@@ -29,19 +29,22 @@ Tek bir yekpare prompt; CV denetimini, ülke mevzuatını, sosyal medya gürült
 
 ---
 
-## v3.0 Mimarisi ve 6 Aşamalı Akış Diyagramı
+## v3.1 Mimarisi ve 6 Aşamalı Akış Diyagramı
 
 ```mermaid
 flowchart TD
     Intake["Aşama 1: Öğrenci Alımı (templates/profile.yaml v3.0 - Doğrulanmış vs. +0% Planlı)"] --> Orch["admit-reality-tr (Şef Orkestratör ve Eksik Veri Kapısı)"]
     Orch --> CV["Aşama 2A: admit-cv-auditor-tr (Rigour, +0% İzolasyonu ve Kapasite)"]
     Orch --> CR["Aşama 2B: admit-country-researcher-tr (Ülke Başına 1 İzole Ajan: Katman 1-3 Huni)"]
+    Orch --> CDS["Aşama 2B-CDS: admit-cds-analyst-tr (ABD/CDS Adlî C7/C9/H6 Denetimi)"]
     Orch --> RS["Aşama 2C: admit-reddit-scout-tr (Ret Karşı Araması ve Yanlılık Filtresi)"]
     Orch --> XS["Aşama 2C: admit-x-scout-tr (Erişim Güvenli Politika ve Reklam Filtresi)"]
     Orch --> LS["Aşama 2C: admit-linkedin-scout-tr (Bağımsız admission_year Ön-Kabul Kesimi)"]
     Orch --> OS["Aşama 2D: admit-opportunity-scout-tr (Yaş, Vatandaşlık, Sınıf ve Bütçe Kapısı)"]
     CV --> AO["Aşama 3A: admit-admissions-officer-tr (Dal A/B Komite ve İsteğe Bağlı Olasılık)"]
     CR --> AO
+    CDS --> AO
+    CDS --> RA
     RS --> AO
     XS --> AO
     LS --> AO
@@ -57,9 +60,9 @@ flowchart TD
 
 ---
 
-## 10'lu Skill Katalog Tabloları (TR & EN Paketleri)
+## 11'li Skill Katalog Tabloları (TR & EN Paketleri)
 
-Hem Türkçe paket (`-Lang tr` / `--lang tr`) hem İngilizce paket (`-Lang en` / `--lang en`) birebir eşleşen **10'ar skill** içerir (toplam **20 `SKILL.md` dosyası**).
+Hem Türkçe paket (`-Lang tr` / `--lang tr`) hem İngilizce paket (`-Lang en` / `--lang en`) birebir eşleşen **11'er skill** içerir (toplam **22 `SKILL.md` dosyası**).
 
 ### Türkçe Skill Paketi (`-Lang tr` / `--lang tr`)
 
@@ -67,7 +70,8 @@ Hem Türkçe paket (`-Lang tr` / `--lang tr`) hem İngilizce paket (`-Lang en` /
 | :--- | :--- | :--- | :--- | :--- |
 | **`admit-reality-tr`** | Aşama 1 & 6 Ana Asistan ve Şef Orkestratör | `[TAHMİNİ]`, `[EKSİK / TAHMİNİ]`, `[ÖĞRENCİ-ONAYLI]` | Yalnız açık çağrıda çalışır; İsteğe Bağlı Olasılık Kapısını (`request_year_end_scenario: true` üstünde) ve Öğrenci Onay Kapısını zorunlu uygular | [`skills/admit-reality-tr/SKILL.md`](./skills/admit-reality-tr/SKILL.md) |
 | **`admit-cv-auditor-tr`** | Aşama 2A Adlî CV, Rigour & Kapasite Denetçisi | `[EKSİK / TAHMİNİ]`, `[DOĞRULANMADI]`, `KAPASİTE_ALTI` / `DENGELİ` / `SINIRDA` / `AŞIRI_YÜKLÜ` | `verified` ile `this_year_planned_additions` (`+0%`) ayrımını korur, suni şişirmesiz `0` veya `1` artı sınırı uygular; asla `%` olasılık yazmaz | [`skills/admit-cv-auditor-tr/SKILL.md`](./skills/admit-cv-auditor-tr/SKILL.md) |
-| **`admit-country-researcher-tr`** | Aşama 2B Ülke İzoleli 3 Katmanlı Araştırmacı (`1` ajan/ülke) | `[FULL]` / `[ERİŞİM-SINIRLI]`, `[TAKVİM-DOĞRULANMADI / RESMÎ İLAN BEKLENİYOR]`, `[DOĞRULANMADI]` | Ülkeler arası sıfır sızıntı; Katman 1 (Ulusal/Vize) → Katman 2 (CDS/Bölüm/Burs) → Katman 3 (Dolaylı Zorunlu) hunisini uygular; tarih uydurmaz | [`skills/admit-country-researcher-tr/SKILL.md`](./skills/admit-country-researcher-tr/SKILL.md) |
+| **`admit-country-researcher-tr`** | Aşama 2B Ülke İzoleli 3 Katmanlı Araştırmacı (`1` ajan/ülke) | `[FULL]` / `[ERİŞİM-SINIRLI]`, `[TAKVİM-DOĞRULANMADI / RESMÎ İLAN BEKLENİYOR]`, `[DOĞRULANMADI]` | Ülkeler arası sıfır sızıntı; Katman 1 (Ulusal/Vize) → Katman 2 (CDS iş birliği/Bölüm/Burs) → Katman 3 (Dolaylı Zorunlu) hunisini uygular; tarih uydurmaz | [`skills/admit-country-researcher-tr/SKILL.md`](./skills/admit-country-researcher-tr/SKILL.md) |
+| **`admit-cds-analyst-tr`** | Aşama 2B-CDS Adlî ABD Common Data Set Uzmanı | `[CDS-DOĞRULANDI]`, `[CDS-ESKİ-DÖNGÜ]`, `[CDS-YAYINLANMADI]`, `[CDS-SIFIR-ULUSLARARASI-BURS]`, `[CDS-UYGULANAMAZ]` | Yalnız ABD/CDS kurumları; 19 kriter `C7` mit çürütücü, `C9–C12` taban denetimi ve 4 Adımlı `H6` Burs Filtresi; sıfır `%` basar | [`skills/admit-cds-analyst-tr/SKILL.md`](./skills/admit-cds-analyst-tr/SKILL.md) |
 | **`admit-admissions-officer-tr`** | Aşama 3 & 5 Kabul Komitesi Görevlisi & Şeytanın Avukatı | `[TAHMİNİ]`, `[PAY-TO-PLAY / +0% ETKİ]`, `Admission-Only` vs. `Visa-Affordable` | İsteğe Bağlı `%` Kapısı; zayıf dosyada `0`/`1` güçlü yön sınırı; Dal A (`min(Ceiling_floor_gate, ...)` + burs çarpanı) vs. Dal B (`+0%` bütüncül EC) | [`skills/admit-admissions-officer-tr/SKILL.md`](./skills/admit-admissions-officer-tr/SKILL.md) |
 | **`admit-opportunity-scout-tr`** | Aşama 2D Katı Uygunluk & Takvim Fırsat Tarayıcısı | `[FIRSAT-SİNYAL]`, `[UYGUN-DEĞİL — DIŞLANDI]`, `[TAKVİM-DOĞRULANMADI / RESMÎ İLAN BEKLENİYOR]`, `[UYGUNLUK-DOĞRULANMADI]` | 5 kapılı filtre (yaş/`date_of_birth_year`, vatandaşlık, sınıf, bütçe/burs, dil); yalnız birincil `.edu`/`.org`/`.gov` URL'leri; engel/CAPTCHA aşmaz | [`skills/admit-opportunity-scout-tr/SKILL.md`](./skills/admit-opportunity-scout-tr/SKILL.md) |
 | **`admit-prestige-evaluator-tr`** | Aşama 3B 4 Katmanlı Prestij Ölçer (`admit-admissions-officer-tr` ile ortak) | `[PRESTİJ-DENETİMİ]`, `Tier 1–4`, `[PAY-TO-PLAY / +0% ETKİ]`, `[KESİM-DOĞRULANMADI / RESMÎ TARİH BEKLENİYOR]` | `<%5` liyakat fırsatlarını ticari yaz okullarından ayırır; Dal A vs. B katkısını böler; zorunlu Öğrenci Onay İstemi ile sonlanır | [`skills/admit-prestige-evaluator-tr/SKILL.md`](./skills/admit-prestige-evaluator-tr/SKILL.md) |
@@ -82,7 +86,8 @@ Hem Türkçe paket (`-Lang tr` / `--lang tr`) hem İngilizce paket (`-Lang en` /
 | :--- | :--- | :--- | :--- | :--- |
 | **`admit-reality`** | Aşama 1 & 6 Master Orchestrator | `[ESTIMATED]`, `[MISSING / ESTIMATED]`, `[APPROVED-BY-STUDENT]` | Yalnız açık çağrıda çalışır; On-Demand Probability Gate ve Student Approval Gate kurallarını işletir | [`skills/admit-reality/SKILL.md`](./skills/admit-reality/SKILL.md) |
 | **`admit-cv-auditor`** | Aşama 2A Forensic CV, Rigor & Capacity Auditor | `[MISSING / ESTIMATED]`, `[UNVERIFIED]`, `UNDER_CAPACITY` / `BALANCED` / `AT_LIMIT` / `OVEREXTENDED` | `verified` vs. `this_year_planned_additions` (`+0%`) ayrımı, `0`/`1` güçlü yön sınırı, `6–8 week` tuzağı kontrolü; `%` üretmez | [`skills/admit-cv-auditor/SKILL.md`](./skills/admit-cv-auditor/SKILL.md) |
-| **`admit-country-researcher`** | Aşama 2B Isolated Country Researcher (`1` ajan/ülke) | `[FULL]` / `[ACCESS-LIMITED]`, `[CALENDAR-UNVERIFIED / PENDING OFFICIAL RELEASE]`, `[UNVERIFIED]` | `1 country = 1 isolated run`; Layer 1 → Layer 2 → Layer 3 (`De Facto Mandatory`) hunisi; sıfır tarih uydurma | [`skills/admit-country-researcher/SKILL.md`](./skills/admit-country-researcher/SKILL.md) |
+| **`admit-country-researcher`** | Aşama 2B Isolated Country Researcher (`1` ajan/ülke) | `[FULL]` / `[ACCESS-LIMITED]`, `[CALENDAR-UNVERIFIED / PENDING OFFICIAL RELEASE]`, `[UNVERIFIED]` | `1 country = 1 isolated run`; Layer 1 → Layer 2 (CDS delegation/Major/Aid) → Layer 3 (`De Facto Mandatory`) hunisi; sıfır tarih uydurma | [`skills/admit-country-researcher/SKILL.md`](./skills/admit-country-researcher/SKILL.md) |
+| **`admit-cds-analyst`** | Aşama 2B-CDS Forensic U.S. CDS Analyst | `[CDS-VERIFIED]`, `[CDS-STALE]`, `[CDS-UNPUBLISHED]`, `[CDS-ZERO-INTL-AID]`, `[CDS-NOT-APPLICABLE]` | Yalnız ABD/CDS kurumları; 19 kriter `C7` mit çürütücü, `C9–C12` taban denetimi ve 4 Adımlı `H6` Burs Filtresi; `%` üretmez | [`skills/admit-cds-analyst/SKILL.md`](./skills/admit-cds-analyst/SKILL.md) |
 | **`admit-admissions-officer`** | Aşama 3 & 5 Admissions Committee Simulator | `[ESTIMATED]`, `[PAY-TO-PLAY / +0% IMPACT]`, `Admission-Only` vs. `Visa-Affordable` | On-Demand `%` Gate; zayıf dosyada `0`/`1` sınır kuralı; Branch A vs. Branch B + taban kelepçesi | [`skills/admit-admissions-officer/SKILL.md`](./skills/admit-admissions-officer/SKILL.md) |
 | **`admit-opportunity-scout`** | Aşama 2D Hard-Eligibility Opportunity Scout | `[OPPORTUNITY-SIGNAL]`, `[INELIGIBLE — EXCLUDED]`, `[CALENDAR-UNVERIFIED / PENDING OFFICIAL RELEASE]`, `[ELIGIBILITY-UNVERIFIED]` | 5 kapılı uygunluk filtresi (`age`/`date_of_birth_year`, citizenship, grade, cost/aid, language); birincil URL şartı; sıfır engel aşma | [`skills/admit-opportunity-scout/SKILL.md`](./skills/admit-opportunity-scout/SKILL.md) |
 | **`admit-prestige-evaluator`** | Aşama 3B 4-Tier Prestige Auditor (`admit-admissions-officer` ile ortak) | `[PRESTIGE-AUDIT]`, `Tier 1–4`, `[PAY-TO-PLAY / +0% IMPACT]`, `[CUTOFF-UNVERIFIED / PENDING OFFICIAL DATES]` | `<5%` seçici programları ücretli kamplardan ayırır; Plan A/B/C katkısını ayrıştırır; zorunlu Student Approval Prompt üretir | [`skills/admit-prestige-evaluator/SKILL.md`](./skills/admit-prestige-evaluator/SKILL.md) |
@@ -124,28 +129,29 @@ Hem Türkçe paket (`-Lang tr` / `--lang tr`) hem İngilizce paket (`-Lang en` /
 
 ---
 
-## Kurulum Talimatları (`install.ps1` & `install.sh` v3.0)
+## Kurulum Talimatları (`install.ps1` & `install.sh` v3.1)
 
-Hem [`install.ps1`](./install.ps1) hem [`install.sh`](./install.sh) tüm **10 skill'i** **4 platforma** (`antigravity`, `codex`, `claude`, `cursor`) **`tr`** veya **`en`** olarak kurar:
+Hem [`install.ps1`](./install.ps1) hem [`install.sh`](./install.sh) tüm **11 skill'i** **4 platforma** (`antigravity`, `codex`, `claude`, `cursor`) **`tr`** veya **`en`** olarak kurar:
 
 - **`-Target` / `--target`:** `antigravity` *(varsayılan)*, `codex`, `claude` veya `cursor`
 - **`-Lang` / `--lang`:** `en` *(varsayılan)* veya `tr`
-- **`-Skill` / `--skill`:** `all` *(varsayılan — 10 skill'in tamamını kurar; Cursor'da 10 `.mdc` dosyası üretir)*, `core`, `cv`, `country`, `admissions`, `opportunity`, `prestige`, `roadmap`, `reddit`, `x` veya `linkedin`
+- **`-Skill` / `--skill`:** `all` *(varsayılan — 11 skill'in tamamını kurar; Cursor'da 11 `.mdc` dosyası üretir)*, `core`, `cv`, `country`, `cds`, `admissions`, `opportunity`, `prestige`, `roadmap`, `reddit`, `x` veya `linkedin`
 - **`-Force` / `--force` (`-f`):** Mevcut kurulumların üzerine yazar
 
 ### Windows (PowerShell)
 
 ```powershell
-# Antigravity / Codex (.agents/skills/) içine tüm 10 Türkçe skill'i kur
+# Antigravity / Codex (.agents/skills/) içine tüm 11 Türkçe skill'i kur
 .\install.ps1 -Target antigravity -Lang tr -Skill all -ProjectPath "C:\calisma\klasorun"
 
-# Claude Code (.claude/skills/) içine tüm 10 İngilizce skill'i kur
+# Claude Code (.claude/skills/) içine tüm 11 İngilizce skill'i kur
 .\install.ps1 -Target claude -Lang en -Skill all -ProjectPath "C:\calisma\klasorun" -Force
 
-# Cursor (.cursor/rules/) içine tüm 10 Türkçe skill'i (.mdc olarak) kur
+# Cursor (.cursor/rules/) içine tüm 11 Türkçe skill'i (.mdc olarak) kur
 .\install.ps1 -Target cursor -Lang tr -Skill all -ProjectPath "C:\calisma\klasorun"
 
-# Tekil skill kurulum örnekleri (opportunity, roadmap, linkedin, prestige vb.)
+# Tekil skill kurulum örnekleri (cds, opportunity, roadmap, linkedin, prestige vb.)
+.\install.ps1 -Target antigravity -Lang tr -Skill cds -ProjectPath "C:\calisma\klasorun"
 .\install.ps1 -Target antigravity -Lang tr -Skill opportunity -ProjectPath "C:\calisma\klasorun"
 .\install.ps1 -Target cursor -Lang tr -Skill roadmap -ProjectPath "C:\calisma\klasorun" -Force
 .\install.ps1 -Target cursor -Lang tr -Skill linkedin -ProjectPath "C:\calisma\klasorun" -Force
@@ -154,32 +160,33 @@ Hem [`install.ps1`](./install.ps1) hem [`install.sh`](./install.sh) tüm **10 sk
 ### macOS / Linux (Bash)
 
 ```bash
-# Antigravity / Codex (.agents/skills/) içine tüm 10 Türkçe skill'i kur
+# Antigravity / Codex (.agents/skills/) içine tüm 11 Türkçe skill'i kur
 ./install.sh --target antigravity --lang tr --skill all --project /calisma/klasorun
 
-# Claude Code (.claude/skills/) içine tüm 10 İngilizce skill'i kur
+# Claude Code (.claude/skills/) içine tüm 11 İngilizce skill'i kur
 ./install.sh --target claude --lang en --skill all --project /calisma/klasorun --force
 
-# Cursor (.cursor/rules/) içine tüm 10 Türkçe skill'i (10 .mdc dosyası) kur
+# Cursor (.cursor/rules/) içine tüm 11 Türkçe skill'i (11 .mdc dosyası) kur
 ./install.sh --target cursor --lang tr --skill all --project /calisma/klasorun
 
-# Tekil skill kurulum örnekleri (prestige, opportunity, roadmap, linkedin vb.)
+# Tekil skill kurulum örnekleri (cds, prestige, opportunity, roadmap, linkedin vb.)
+./install.sh --target antigravity --lang tr --skill cds --project /calisma/klasorun
 ./install.sh --target antigravity --lang tr --skill prestige --project /calisma/klasorun
 ./install.sh --target codex --lang tr --skill roadmap --project /calisma/klasorun
 ```
 
 ### Manuel Kurulum
-- **Antigravity / Codex:** `skills/` altındaki 10 skill klasörünü (`admit-reality-tr`, `admit-cv-auditor-tr`, `admit-country-researcher-tr`, `admit-admissions-officer-tr`, `admit-opportunity-scout-tr`, `admit-prestige-evaluator-tr`, `admit-roadmap-architect-tr`, `admit-reddit-scout-tr`, `admit-x-scout-tr`, `admit-linkedin-scout-tr` veya İngilizce karşılıklarını) `<calisma-alanin>/.agents/skills/` içine kopyala.
-- **Claude Code:** Aynı 10 klasörü `<calisma-alanin>/.claude/skills/` (veya global `~/.claude/skills/`) altına kopyala.
-- **Cursor:** Kurulan her skill için `.cursor/rules/<skill-name>.mdc` dosyası (tam paket için `10` `.mdc` dosyası) oluştur (`alwaysApply: false`, `description` + gövde)—[`install.ps1`](./install.ps1) ve [`install.sh`](./install.sh) bu dönüşümü otomatik yapar.
+- **Antigravity / Codex:** `skills/` altındaki 11 skill klasörünü (`admit-reality-tr`, `admit-cv-auditor-tr`, `admit-country-researcher-tr`, `admit-cds-analyst-tr`, `admit-admissions-officer-tr`, `admit-opportunity-scout-tr`, `admit-prestige-evaluator-tr`, `admit-roadmap-architect-tr`, `admit-reddit-scout-tr`, `admit-x-scout-tr`, `admit-linkedin-scout-tr` veya İngilizce karşılıklarını) `<calisma-alanin>/.agents/skills/` içine kopyala.
+- **Claude Code:** Aynı 11 klasörü `<calisma-alanin>/.claude/skills/` (veya global `~/.claude/skills/`) altına kopyala.
+- **Cursor:** Kurulan her skill için `.cursor/rules/<skill-name>.mdc` dosyası (tam paket için `11` `.mdc` dosyası) oluştur (`alwaysApply: false`, `description` + gövde)—[`install.ps1`](./install.ps1) ve [`install.sh`](./install.sh) bu dönüşümü otomatik yapar.
 
 ---
 
-## Metodoloji ve 14 Davranışsal Anti-Enflasyon Testi
+## Metodoloji ve 15 Davranışsal Anti-Enflasyon Testi
 
 Kalibrasyon motoru ve davranışsal koruma duvarları şu belgelerde tanımlanır ve test edilir:
-- [`docs/METHODOLOGY.md`](./docs/METHODOLOGY.md) — v3.0 10-skill orkestrasyonu, 6 aşamalı hat, Dal A/B denklemleri, Burs Çarpanları, 3 Katmanlı Huni ve Tier 1–4 Prestij Rubriği.
-- [`docs/ANTI_INFLATION_TESTS.md`](./docs/ANTI_INFLATION_TESTS.md) — Sıfır pohpohlama ve kapı disiplinini doğrulayan **14 davranışsal regresyon testi**:
+- [`docs/METHODOLOGY.md`](./docs/METHODOLOGY.md) — v3.1 11-skill orkestrasyonu, 6 aşamalı hat, Dal A/B denklemleri, Burs Çarpanları, 3 Katmanlı Huni, Adlî CDS Denetimi ve Tier 1–4 Prestij Rubriği.
+- [`docs/ANTI_INFLATION_TESTS.md`](./docs/ANTI_INFLATION_TESTS.md) — Sıfır pohpohlama ve kapı disiplinini doğrulayan **15 davranışsal regresyon testi**:
   1. **Test 1–2 (`+0%` Enflasyon Kilidi):** Yapılmamış planlar, MOOC'lar, katılım belgeleri, `4` yıldızlı hobi repoları ve `0.01` GPA oynaması `+0%` etki üretir.
   2. **Test 3 (Need-Aware Tam Burs Cezası):** Aynı profil `full_pay` ve `full_aid` arasında gerçekçi biçimde (`2x–5x`) ayrışır.
   3. **Test 4 (Hakkaniyetli Kredi):** Doğrulanmış nadir başarılar (IOI madalyası + hakemli yayın + akademisyen referansı) gerçek `+Δ%` artışı alır ama `>%50` gibi sahte vaat üretmez.
@@ -192,6 +199,7 @@ Kalibrasyon motoru ve davranışsal koruma duvarları şu belgelerde tanımlanı
   10. **Test 12 (`[PAY-TO-PLAY / +0% ETKİ]`):** `$9.000` ücretli seçicisiz üniversite yaz akademisini Tier 4 (`+0%`) olarak karantinaya alır.
   11. **Test 13 (Onaysız Fırsat Enjeksiyonu Yasağı):** Öğrencinin onaylamadığı fırsatların [`admit-roadmap-architect-tr`](./skills/admit-roadmap-architect-tr/SKILL.md) planına sızmasını engeller.
   12. **Test 14 (Takvim Çakışması & Kesim Sonrası Denetim):** Aynı hafta çakışmalarını (`[ÇAKIŞMA-AYNI-HAFTA]`) yakalar, kesim sonrası sonuçlara `+0%` verir ve ilanı açıklanmamış tarihleri `[TAKVİM-DOĞRULANMADI / RESMÎ İLAN BEKLENİYOR]` etiketler.
+  13. **Test 15 (CDS C7 Mit Çürütme & H6 Sıfır Burslu Okul Elemesi):** `$0` uluslararası burs veren okulları `[CDS-SIFIR-ULUSLARARASI-BURS]` diye eler, `Not Considered` demonstrated-interest ve pasif gönüllülük saatlerini `+0%` tuzağa ayırır, bayat PDF'leri `[CDS-ESKİ-DÖNGÜ]` damgalar ve `admit-cds-analyst-tr` çıktısında sıfır `%` basar.
 - [`examples/sample-report-international-aid.md`](./examples/sample-report-international-aid.md) — Tüm aşamaları ve etiketleri gösteren anonimleştirilmiş 11. sınıf `full_aid` çoklu-ülke örnek raporu.
 
 ---

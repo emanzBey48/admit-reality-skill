@@ -1,22 +1,23 @@
-# Admit Reality Methodology (v3.0)
+# Admit Reality Methodology (v3.1)
 
 > **Core Premise:** Selective university admissions is a constrained-seat, budget-bounded, country-specific allocation problem—not a linear point-accumulation game. Standard "Chance Me" calculators fail because they anchor to headline acceptance rates, ignore international and major-specific caps, omit need-aware financial aid penalties, blend rules across incompatible countries, reward unverified plans or pay-to-play summer camps with artificial percentage bumps, or leak post-admission LinkedIn achievements into pre-admission benchmarks.
 
-This document specifies the **v3.0 10-skill modular architecture and 6-stage calibration pipeline** orchestrated by [`admit-reality`](../skills/admit-reality/SKILL.md) / [`admit-reality-tr`](../skills/admit-reality-tr/SKILL.md).
+This document specifies the **v3.1 11-skill modular architecture and 6-stage calibration pipeline** orchestrated by [`admit-reality`](../skills/admit-reality/SKILL.md) / [`admit-reality-tr`](../skills/admit-reality-tr/SKILL.md).
 
 ---
 
 > **On-Demand Probability Gate:** Numeric admission probabilities (`%`) are computed and emitted **ONLY when the user explicitly asks for odds/chances/probability evaluation**. This gate takes strict precedence over `this_year_planned_additions.request_year_end_scenario: true` in [`templates/profile.yaml`](../templates/profile.yaml). Every emitted probability figure MUST carry **`[ESTIMATED]`** (`[TAHMİNİ]` in Turkish).
 
-## 1. Architecture Overview: 10-Skill Modular Orchestration & 6-Stage Pipeline
+## 1. Architecture Overview: 11-Skill Modular Orchestration & 6-Stage Pipeline
 
-When running in multi-agent environments (Antigravity, Claude Code, Codex), `admit-reality` acts strictly as the **Master Orchestrator** across **9 specialized companion skills** (10 skills total in both English and `-tr` Turkish packs):
+When running in multi-agent environments (Antigravity, Claude Code, Codex), `admit-reality` acts strictly as the **Master Orchestrator** across **10 specialized companion skills** (11 skills total in both English and `-tr` Turkish packs):
 
 | Skill Name (EN / TR) | Pipeline Role | Primary Responsibility & Hard Output Boundary |
 | :--- | :--- | :--- |
 | **`admit-reality`** / `admit-reality-tr` | Stage 1 & 6 Master Orchestrator | Intake dispatch, cross-agent contradiction checks, On-Demand Probability Gate enforcement, `prior_calibration` delta audit, unified report synthesis. |
 | **`admit-cv-auditor`** / `admit-cv-auditor-tr` | Stage 2A CV Auditor | Parses `profile.yaml` (`schema_version: "3.0"`), splits `verified` vs. `this_year_planned_additions` (`+0%`), validates `age`/`date_of_birth_year`/`current_grade`/`citizenship`, flags `[MISSING / ESTIMATED]`, isolates `plan_a`/`plan_b`/`plan_c`. |
 | **`admit-country-researcher`** / `admit-country-researcher-tr` | Stage 2B Country Researcher | One isolated instance/pass **per distinct target country** executing the 3-Layer Funnel (**Official National → University/Major → De Facto Mandatory**) with zero cross-country rule leakage. |
+| **`admit-cds-analyst`** / `admit-cds-analyst-tr` | Stage 2B-CDS U.S. CDS Analyst | U.S. / CDS-publishing targets only (`[CDS-NOT-APPLICABLE]` otherwise). Forensically extracts `.edu` `CDS B2/C1/C7/C9–C12/C21/G/H2/H2A/H6/H7`, executes the 4-Step H6 International Aid Elimination Filter (`[CDS-ZERO-INTL-AID]`), exposes `Not Considered` demonstrated-interest & `Considered`-only volunteer myths, flags `[CDS-STALE]` / `[CDS-UNPUBLISHED]`, and emits zero `%` odds. |
 | **`admit-reddit-scout`** / `admit-reddit-scout-tr` | Stage 2C Social Scout | Qualitative admit/reject patterns and aid-displacement checks tagged **`[REDDIT-SIGNAL]`** (`[FULL]` vs. `[ACCESS-LIMITED]`); `n = 1` extrapolation ban; zero acceptance % derivation. |
 | **`admit-x-scout`** / `admit-x-scout-tr` | Stage 2C Social Scout | Cycle policy shifts, dean statements, and quota/deadline updates tagged **`[X-SIGNAL]`** (`[FULL]` vs. `[ACCESS-LIMITED]`); discards promotional hype and unverified rumors. |
 | **`admit-linkedin-scout`** / `admit-linkedin-scout-tr` | Stage 2C Social Scout | Pre-matriculation credential benchmarks tagged **`[LINKEDIN-PRE-ADMIT-SIGNAL]`** under strict per-profile `admission_year` cutoff and `POST-ADMIT CONTAMINATION BAN`. |
@@ -25,13 +26,14 @@ When running in multi-agent environments (Antigravity, Claude Code, Codex), `adm
 | **`admit-admissions-officer`** / `admit-admissions-officer-tr` | Stage 3A Calibration Engine *(+ 3B/5)* | Runs **Branch A** (holistic/CDS) and **Branch B** (deterministic/exam/visa-solvency) quantitative calibration (`[ESTIMATED]`), Financial Aid Multipliers, Academic Floor Gate, and Fair Credit vs. `+0%` anti-inflation enforcement (only when odds requested). |
 | **`admit-roadmap-architect`** / `admit-roadmap-architect-tr` | Stage 5 Roadmap Architect | Works with `admit-admissions-officer` to sequence verified actions, Plan B/C floors, and **ONLY `[APPROVED-BY-STUDENT]`** opportunities within `weekly_extra_hours_available`, running calendar-collision and post-cutoff audits. |
 
-### The 6-Stage v3.0 Pipeline
+### The 6-Stage v3.1 Pipeline
 
 ```text
 Stage 1: admit-reality (Structured Intake on profile.yaml v3.0 & Missing-Input Gate)
   └─► Stage 2: Parallel Information Gathering (Tracks 2A–2D)
         ├── Track 2A: admit-cv-auditor (Verified vs. +0% Planned, Capacity & Feasibility Audit)
         ├── Track 2B: admit-country-researcher (1 isolated pass per target country: Layer 1 → Layer 2 → Layer 3)
+        ├── Track 2B-CDS: admit-cds-analyst (U.S./CDS targets only: .edu CDS C7/C9–C12/H6–H7 forensic audit)
         ├── Track 2C: admit-reddit-scout + admit-x-scout + admit-linkedin-scout (Bias-filtered empirical signals)
         └── Track 2D: admit-opportunity-scout (Age / citizenship / grade / budget-filtered real opportunities)
               └─► Stage 3 — 3A (admit-admissions-officer) & 3B (admit-prestige-evaluator)
@@ -82,6 +84,17 @@ Universities routinely publish minimal legal thresholds (e.g., *"Test-Optional"*
 - Applying "test-optional" from a **non-feeder national public high school** with no AP/IB track often triggers an **unspoken readability failure**—making high SAT/ACT or external AP/Olympiad validation **de facto mandatory** to prove quantitative readiness.
 - Applying to an impacted **Direct-Admit CS** division with zero shipped technical artifacts or external computing validation passes formal eligibility yet fails Layer 3 competitive differentiation.
 - In European merit/public systems, nominal B2 language cutoffs may satisfy enrollment paperwork while C1 mastery or specific math entrance-test percentiles are **de facto mandatory** to pass competitive seat caps or scholarship cutoffs.
+
+### 3.3 Forensic Common Data Set Auditing (`admit-cds-analyst`)
+For U.S. / CDS-publishing targets (`[CDS-NOT-APPLICABLE]` otherwise), [`admit-cds-analyst`](../skills/admit-cds-analyst/SKILL.md) runs in Track 2B-CDS alongside `admit-country-researcher`, sourcing exclusively primary `.edu` Institutional Research disclosures (tagging outdated PDFs predating test-required or need-blind shifts **`[CDS-STALE]`** and blank splits **`[CDS-UNPUBLISHED]`**):
+
+1. **Section C7 19-Factor Weight Matrix & Myth-Busting:** Separates core `Very Important` pillars (`Rigor`, `Academic GPA`, `Application Essay`, `Recommendation(s)`, `Extracurricular activities`, `Talent/ability`, `Character/personal qualities`) from `Not Considered` / `Considered`-only noise—issuing hard `+0%` busywork bans to `admit-roadmap-architect` against virtual-tour/webinar chasing (`Level of applicant's interest: Not Considered` at T20 pools) and passive charity-hour padding (`Volunteer work: Considered` only).
+2. **Section C9–C12 Academic Floor & Test-Optional Trap Detector:** Extracts 25th–75th SAT/ACT percentiles, `% submitting`, top-10% class rank share, and GPA distribution; flags when high `C9` submission shares and steep math percentiles contradict nominal "test-optional" rhetoric.
+3. **4-Step CDS H6 International Aid Elimination Filter:**
+   - **Step 1 (Existence Gate):** Stamps **`[CDS-ZERO-INTL-AID]`** and triggers hard financial elimination whenever `CDS H6` checks *"aid is not available"* or reports `0` / `$0` nonresident awards (e.g., CMU, U.S. public flagships).
+   - **Step 2 (Policy Gate):** Verifies Need-Blind + 100% Demonstrated Need status per citizenship and round.
+   - **Step 3 (Pool & Coverage Gate):** Checks `H6` recipient headcount (`<20` total = symbolic pool bottleneck) and `H6 Average Award / Section G COA` vs. `max_annual_budget_usd`.
+   - **Step 4 (H7 & H2A Gate):** Schedules `CSS Profile`/`ISFAA` deadlines, exposes Year-1-only international aid lockout rules, and distinguishes `H2A = $0` need-only pools from token `$5k–$15k` merit traps.
 
 ---
 
@@ -198,8 +211,9 @@ Working in tandem with `admit-admissions-officer`, `admit-roadmap-architect` con
    - **Trap Quarantine (`+0%` Busywork & Pay-to-Play Traps):** Explicitly lists `$3k–$12k` pay-to-play summer camps (`[PAY-TO-PLAY / +0% IMPACT]`), MOOCs, generic school club titles, and post-cutoff preprints so the student avoids zero-signal hours.
 
 ### 7.2 Stage 6 — Orchestrator Cross-Check (`admit-reality`)
-`admit-reality` runs a final epistemic audit across all 9 companion outputs before replying:
-- Confirms primary Layer 1 / Layer 2 institutional sources override all Stage 2C social scout claims;
+`admit-reality` runs a final epistemic audit across all 10 companion outputs before replying:
+- Confirms primary Layer 1 / Layer 2 institutional disclosures and `.edu` CDS tables (`admit-cds-analyst`) override all Stage 2C social scout claims;
+- Verifies zero unflagged `[CDS-ZERO-INTL-AID]` schools remain on aid-dependent target lists and zero C7 `Not Considered` demonstrated-interest busywork enters the roadmap;
 - Verifies zero post-admit LinkedIn contamination (`POST-ADMIT CONTAMINATION BAN`);
 - Verifies On-Demand Probability Gate compliance (zero `%` emitted unless explicitly requested);
 - Verifies zero unapproved, ineligible, or pay-to-play items leaked into the roadmap or odds;
